@@ -1,0 +1,24 @@
+Étape E : le jour de la bascule
+
+Choisissez un moment sans match. Sur la branche refonte-astro :
+
+Nettoyer la racine du dépôt (dans l'explorateur de fichiers) :
+supprimez tous les anciens fichiers du site (index.html, actu.html, styles.css, script*.js, images/, navbar.html, OneSignal*.js, score-admin.html, etc.), sauf le dossier astro ;
+déplacez ensuite tout le contenu de astro/ à la racine, y compris les dossiers cachés .github et .gitignore ;
+supprimez le dossier astro devenu vide.
+
+À la fin, la racine ne contient que : .github, .gitignore, astro.config.mjs, package.json, package-lock.json, public, src, README.md.
+
+Testez en local avec npm install, npm run build puis npm run preview.
+Commit « Bascule vers Astro », puis Push origin.
+Sur github.com : dépôt → Settings → Pages → Source → choisissez GitHub Actions.
+Aussitôt après, dans GitHub Desktop : Current Branch → main → Branch → Merge into current branch… → refonte-astro → Push origin.
+Sur github.com, onglet Actions : attendez la coche verte (1 à 2 minutes). Le site Astro est alors en ligne, votre domaine est conservé grâce à public/CNAME.
+
+Faites les étapes 4 et 5 à la suite, car le site peut être indisponible quelques minutes entre les deux.
+
+En cas de problème : dans GitHub Desktop, sur main, onglet History, clic droit sur le commit de fusion → Revert changes in commit → Push origin. Puis, dans Settings → Pages, remettez la source sur Deploy from a branch (main, /root).
+
+Une fois tout validé, vous pouvez supprimer branche-test (Branch → Delete).
+
+Voulez-vous que j'ajoute le mode sombre et l'installation sur mobile ensuite ?
