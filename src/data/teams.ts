@@ -25,3 +25,12 @@ export const BUREAU = [
   ["M. Louis Lescut", "Secrétaire"],
   ["M. Quentin Duquesne", "Secrétaire adjoint"],
 ];
+
+// [slug du flux agenda, nom EXACT dans le Google Sheet, libellé]
+export const CAL_TEAMS = [
+  ["senior-a", "Dompierre A", "Sénior A"], ["senior-b", "Dompierre B", "Sénior B"],
+  ["senior-c", "Dompierre C", "Sénior C"], ["senior-d", "Dompierre D", "Sénior D"],
+  ["femmes-a", "Dompierre A Féminine", "Sénior Féminines A"], ["femmes-b", "Dompierre B Féminine", "Sénior Féminines B"],
+  ["cadets-juniors", "Cadets-Juniors", "Cadets-Juniors"], ["cadettes-juniors", "Cadettes-Juniors", "Cadettes-Juniors"],
+  ["benjamins-minimes", "Benjamins-Minimes", "Benjamins-Minimes"],
+] as const;

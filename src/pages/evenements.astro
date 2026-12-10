@@ -1,7 +1,9 @@
 ---
+import { u } from "../lib/url";
 import Layout from "../layouts/Layout.astro";
-import { getSheet, parseDate } from "../lib/sheets";
+import { getSheet, getResults, parseDate } from "../lib/sheets";
 import { linkify, icsHref } from "../lib/text";
+import { CAL_TEAMS } from "../data/teams";
 
 const TEAMS = ["Dompierre A", "Dompierre B", "Dompierre C", "Dompierre D", "Dompierre A Féminine", "Dompierre B Féminine", "Cadets-Juniors", "Benjamins-Minimes", "Cadettes-Juniors"];
 const ADULTES = [["Classement_Excellence", "Excellence masculine"], ["Classement_Excellence_F", "Excellence féminine"], ["Classement_Prom_Excellence", "Promotion Excellence masc."], ["Classement_Honneur", "Honneur masculin"], ["Classement_Honneur_F", "Honneur féminin"], ["Classement_Avesnois", "Avesnois"]];
@@ -12,7 +14,7 @@ const prep = (rows: any[], dir: 1 | -1) => rows.filter(r => r.equipe && r.advers
 const group = (rows: any[]) => rows.reduce((g: any[], r) => { const l = g[g.length - 1]; l && l.date === r.date ? l.rows.push(r) : g.push({ date: r.date, rows: [r] }); return g; }, []);
 const home = (r: any) => (r.lieu || "").toLowerCase().includes("dompierre");
 
-const [av, re, ev] = await Promise.all([getSheet("matchs_avenir"), getSheet("resultats"), getSheet("evenements")]);
+const [av, re, ev] = await Promise.all([getSheet("matchs_avenir"), getResults(), getSheet("evenements")]);
 const avenir = group(prep(av, 1)), resultats = group(prep(re, -1));
 const today = new Date(); today.setHours(0, 0, 0, 0);
 const evs = ev.map(e => ({ ...e, d: parseDate(e.date) }));
@@ -40,6 +42,14 @@ const tabs = [["avenir", "Matchs à venir"], ["resultats", "Résultats"], ["even
         <span class="font-semibold">Lieu :</span>
         {["tous", "domicile", "extérieur"].map(l => <label class="cursor-pointer rounded-full bg-slate-100 px-3 py-1.5 capitalize has-[:checked]:bg-club has-[:checked]:text-white"><input type="radio" name="lieu" value={l} checked={l === "tous"} class="sr-only" />{l}</label>)}
         <button id="reset" type="button" class="ml-auto rounded-full border px-3 py-1.5 hover:bg-slate-100">Réinitialiser</button>
+      </div>
+    </details>
+
+    <details id="subscribe" class="mt-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+      <summary class="cursor-pointer font-semibold">📅 S'abonner à l'agenda d'une équipe</summary>
+      <p class="mt-3 text-sm text-slate-500">Les matchs s'ajoutent et se mettent à jour automatiquement dans l'agenda de votre téléphone ou ordinateur.</p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        {CAL_TEAMS.map(([slug, , label]) => <a href={`webcal://${new URL(Astro.site!).host}${u(`/calendrier/${slug}.ics`)}`} class="rounded-full bg-slate-100 px-3 py-1.5 text-sm hover:bg-club hover:text-white">{label}</a>)}
       </div>
     </details>
 
@@ -110,7 +120,9 @@ const tabs = [["avenir", "Matchs à venir"], ["resultats", "Résultats"], ["even
   function tab(id: string) {
     $$("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== id));
     $$(".tab").forEach(b => { const on = b.dataset.tab === id; b.classList.toggle("bg-club", on); b.classList.toggle("text-white", on); b.classList.toggle("text-club", !on); });
-    filters.classList.toggle("hidden", id !== "avenir" && id !== "resultats");
+    const f = id === "avenir" || id === "resultats";
+    filters.classList.toggle("hidden", !f);
+    document.getElementById("subscribe")!.classList.toggle("hidden", id === "classement");
     history.replaceState(null, "", "#" + id);
   }
   $$(".tab").forEach(b => b.addEventListener("click", () => tab(b.dataset.tab!)));

@@ -1,4 +1,5 @@
 ---
+import { u, abs } from "../lib/url";
 import Layout from "../layouts/Layout.astro";
 const now = new Date();
 const saison = now.getMonth() >= 7 ? now.getFullYear() + 1 : now.getFullYear(); // saison = année de fin, changement au 1er août
@@ -16,7 +17,7 @@ const liens = [["Facebook", "https://www.facebook.com/vbdompierre", "facebook_lo
 const card = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100";
 ---
 <Layout title="Contact & Horaires" description="Horaires d'entraînement, adresse, contact et catégories du club de volley de Dompierre-sur-Helpe.">
-  <main class="mx-auto max-w-6xl px-4 py-12">
+  <main id="main" class="mx-auto max-w-6xl px-4 py-12">
     <h1 class="text-center text-4xl font-extrabold tracking-tight">Contact & Horaires</h1>
     <div class="mt-10 grid gap-8 lg:grid-cols-3">
       <section>
@@ -50,7 +51,7 @@ const card = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100";
     <section class="mt-14 text-center">
       <h2 class="mb-6 text-xl font-bold text-club">Liens utiles</h2>
       <div class="flex flex-wrap items-center justify-center gap-6">
-        {liens.map(([n, u, i]) => <a href={u} target="_blank" rel="noopener" aria-label={n} class="transition hover:scale-110"><img src={`/images/${i}`} alt={n} class="h-14 w-auto rounded-xl" /></a>)}
+        {liens.map(([n, link, i]) => <a href={link} target="_blank" rel="noopener" aria-label={n} class="transition hover:scale-110"><img src={u(`/images/${i}`)} alt={n} class="h-14 w-auto rounded-xl" /></a>)}
       </div>
     </section>
 

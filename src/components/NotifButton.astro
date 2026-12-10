@@ -17,14 +17,15 @@ const TEAMS = [["t_senior_a", "Sénior A"], ["t_senior_b", "Sénior B"], ["t_sen
   </div>
 </dialog>
 <script>
-  const APP_ID = "098276c7-d9d4-4fca-87b5-a48179c4459f";
+  const APP_ID = import.meta.env.PUBLIC_ONESIGNAL_APP_ID || "098276c7-d9d4-4fca-87b5-a48179c4459f";
+  const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
   const w = window as any;
   let ready: Promise<any> | null = null;
 
   // Le SDK n'est chargé qu'au clic (rien n'est envoyé à OneSignal avant)
   const os = () => (ready ??= new Promise(res => {
     w.OneSignalDeferred = w.OneSignalDeferred || [];
-    w.OneSignalDeferred.push(async (O: any) => { await O.init({ appId: APP_ID, serviceWorkerPath: "sw.js", notifyButton: { enable: false } }); res(O); });
+    w.OneSignalDeferred.push(async (O: any) => { await O.init({ appId: APP_ID, serviceWorkerPath: (BASE + "/sw.js").replace(/^\//, ""), serviceWorkerParam: { scope: BASE + "/" }, notifyButton: { enable: false } }); res(O); });
     const s = document.createElement("script");
     s.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; s.defer = true; document.head.append(s);
   }));

@@ -2,9 +2,10 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
 
-// build.format "file" => mêmes URLs qu'avant (/equipe.html, /equipes/SeniorA.html…) : pas de perte de référencement
+// Production : volleyballdompierre.fr (racine). Prévisualisation GitHub Pages : ASTRO_SITE / ASTRO_BASE fournis par le workflow.
 export default defineConfig({
-  site: "https://volleyballdompierre.fr",
+  site: process.env.ASTRO_SITE ?? "https://volleyballdompierre.fr",
+  base: process.env.ASTRO_BASE ?? "/",
   build: { format: "file" },
   integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },

@@ -16,7 +16,7 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
-        .catch(() => caches.match(req).then(m => m || caches.match("/")))
+        .catch(() => caches.match(req).then(m => m || caches.match(self.registration.scope)))
     );
     return;
   }

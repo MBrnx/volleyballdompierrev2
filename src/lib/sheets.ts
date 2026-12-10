@@ -1,3 +1,4 @@
+import { CAL_TEAMS } from "../data/teams";
 const SHEET_ID = "1wtpLYneJyQFe4-o90XLFzhWs2oXaWi6vhUMq55__d6o";
 const memo = new Map<string, Promise<Row[]>>();
 export type Row = Record<string, string>;
@@ -51,4 +52,32 @@ export function teamStats(results: Row[], team: string) {
   }
   const played = wins + losses;
   return { wins, losses, played, rate: played ? Math.round((wins / played) * 100) : 0 };
+}
+
+// Résultats saisis à la main (« resultats ») + ceux du Google Form (« reponses_resultats »)
+export async function getResults(): Promise<Row[]> {
+  const [a, b] = await Promise.all([getSheet("resultats"), getSheet("reponses_resultats")]);
+  return [...a, ...b];
+}
+
+export function scoreOf(r: Row): [number, number] | null {
+  const p = (r.score || "").replace(/[−–—]/g, "-").replace(/[/:]/g, "-").replace(/\s+/g, "").split("-").map(Number);
+  return p.length === 2 && !p.some(isNaN) ? [p[0], p[1]] : null;
+}
+const isClub = (n?: string) => CAL_TEAMS.some(t => t[1].toLowerCase() === (n || "").trim().toLowerCase());
+
+// "V" ou "D" du point de vue du club (null si score illisible ou match entre deux équipes du club)
+export function outcome(r: Row): "V" | "D" | null {
+  const p = scoreOf(r); const l = isClub(r.equipe), a = isClub(r.adversaire);
+  if (!p || l === a) return null;
+  const [us, them] = l ? p : [p[1], p[0]];
+  return us > them ? "V" : "D";
+}
+
+// 5 derniers matchs d'une équipe (du plus ancien au plus récent)
+export function teamForm(results: Row[], team: string, n = 5) {
+  return results.map(r => ({ r, d: parseDate(r.date), p: scoreOf(r) }))
+    .filter(x => x.d && x.p && [x.r.equipe, x.r.adversaire].some(t => (t || "").trim() === team))
+    .sort((a, b) => +b.d! - +a.d!).slice(0, n).reverse()
+    .map(x => { const left = (x.r.equipe || "").trim() === team; const [us, them] = left ? x.p! : [x.p![1], x.p![0]]; return { win: us > them, label: `${x.r.equipe} ${x.r.score} ${x.r.adversaire}` }; });
 }

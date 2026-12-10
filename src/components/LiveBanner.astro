@@ -1,0 +1,24 @@
+---
+import { u, abs } from "../lib/url";
+---
+<a id="live-banner" href={u("/live.html")} class="hidden bg-red-600 py-2 text-center text-sm font-bold text-white hover:bg-red-700">🔴 <span id="live-text"></span> — Regarder le match →</a>
+<script>
+  // Interroge le Worker (réponse mise en cache 60 s côté Cloudflare et côté navigateur)
+  (async () => {
+    try {
+      let d: any = null;
+      const c = sessionStorage.getItem("vbd-live");
+      if (c) { const j = JSON.parse(c); if (Date.now() - j.t < 60000) d = j.d; }
+      if (!d) {
+        const r = await fetch("https://ytb-vbd.wild-rice-d0a1.workers.dev");
+        if (!r.ok) return;
+        d = await r.json();
+        sessionStorage.setItem("vbd-live", JSON.stringify({ t: Date.now(), d }));
+      }
+      const lives = d.lives || [];
+      if (!lives.length) return;
+      document.getElementById("live-text")!.textContent = lives.length === 1 ? `${lives[0].channelName} est en direct` : `${lives.length} matchs en direct`;
+      document.getElementById("live-banner")!.classList.remove("hidden");
+    } catch {}
+  })();
+</script>
