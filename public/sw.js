@@ -2,7 +2,7 @@ importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js"); // n
 
 // Service worker : pages en « réseau d'abord » (repli hors-ligne), fichiers statiques en cache.
 // Les appels à d'autres domaines (Worker du score, Google Sheets, YouTube) ne sont JAMAIS mis en cache.
-const CACHE = "vbd-v1";
+const CACHE = "vbd-v2"; // changer ce nom purge les anciens caches chez les visiteurs
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
 
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req).then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res; })
+      fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
         .catch(() => caches.match(req).then(m => m || caches.match(self.registration.scope)))
     );
     return;
