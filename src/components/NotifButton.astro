@@ -18,7 +18,9 @@ const TEAMS = [["t_senior_a", "Sénior A"], ["t_senior_b", "Sénior B"], ["t_sen
   </div>
 </dialog>
 <script>
-  const APP_ID = import.meta.env.PUBLIC_ONESIGNAL_APP_ID || "098276c7-d9d4-4fca-87b5-a48179c4459f";
+  const VAR_ID = import.meta.env.PUBLIC_ONESIGNAL_APP_ID || "";            // fournie par la variable du dépôt (workflow)
+  const PREVIEW = import.meta.env.PUBLIC_PREVIEW === "true";
+  const APP_ID = VAR_ID || "098276c7-d9d4-4fca-87b5-a48179c4459f";           // production par défaut
   const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
   const STORE = "vbd-notif-teams";
   const w = window as any;
@@ -35,6 +37,8 @@ const TEAMS = [["t_senior_a", "Sénior A"], ["t_senior_b", "Sénior B"], ["t_sen
   // Charge et initialise OneSignal UNE fois. Échoue clairement (au lieu de rester bloqué) en cas de problème.
   function os(): Promise<any> {
     if (ready) return ready;
+    // En prévisualisation, on refuse d'utiliser l'application de production (elle est liée à un autre domaine)
+    if (PREVIEW && !VAR_ID) return Promise.reject(new Error("no-var"));
     ready = new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error("timeout")), 15000);
       w.OneSignalDeferred = w.OneSignalDeferred || [];
@@ -42,29 +46,33 @@ const TEAMS = [["t_senior_a", "Sénior A"], ["t_senior_b", "Sénior B"], ["t_sen
         try {
           await O.init({ appId: APP_ID, serviceWorkerPath: (BASE + "/sw.js").replace(/^\//, ""), serviceWorkerParam: { scope: BASE + "/" }, notifyButton: { enable: false }, allowLocalhostAsSecureOrigin: true });
           clearTimeout(timer); resolve(O);
-        } catch (e) { clearTimeout(timer); reject(e); }
+        } catch (e) {
+          clearTimeout(timer);
+          if (/already initialized/i.test(String((e as any)?.message))) resolve(O); // déjà démarré : on réutilise
+          else reject(e);
+        }
       });
       const s = document.createElement("script");
       s.src = "https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; s.defer = true;
       s.onerror = () => { clearTimeout(timer); reject(new Error("sdk-bloque")); };
       document.head.append(s);
     });
-    ready.catch(() => { ready = null; }); // permet de réessayer
     return ready;
   }
 
   function explain(e: any): string {
     const m = String(e?.message || e);
+    if (m === "no-var") return "Application OneSignal de TEST non configurée : la variable ONESIGNAL_APP_ID du dépôt GitHub est absente ou n'a pas été prise en compte au dernier déploiement.";
     if (/can only be used on|origin|domain/i.test(m)) return `Cette application OneSignal n'est pas configurée pour ${location.origin}. Vérifiez la variable ONESIGNAL_APP_ID du dépôt et le « Site URL » dans OneSignal. (${m})`;
     if (m === "sdk-bloque") return "Le service OneSignal est bloqué (bloqueur de publicités ou de traqueurs ?).";
     if (m === "timeout") return "OneSignal ne répond pas (délai dépassé). Vérifiez l'App ID et que le site est bien installé sur iPhone.";
-    return `Erreur : ${m}`;
+    return `Erreur : ${m} — rechargez la page pour réessayer.`;
   }
 
   document.getElementById("notif-btn")!.addEventListener("click", async () => {
     dlg.showModal();
     setChecks(saved());
-    diag.textContent = `App ${APP_ID.slice(0, 4)}…${APP_ID.slice(-4)} · ${location.origin}`;
+    diag.textContent = `App ${APP_ID.slice(0, 4)}…${APP_ID.slice(-4)} (${VAR_ID ? "variable du dépôt" : "valeur par défaut = production"}) · ${location.origin}`;
     say("Connexion au service de notifications…");
     try {
       const O = await os();
