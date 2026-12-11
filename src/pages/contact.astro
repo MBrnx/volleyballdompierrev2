@@ -14,6 +14,7 @@ const horaires = [
   ["Dimanche", ["Matchs séniors – matin"]],
 ];
 const liens = [["Facebook", "https://www.facebook.com/vbdompierre", "facebook_logo.png"], ["Instagram", "https://www.instagram.com/frlvolleyball/", "instagram.svg"], ["YouTube", "https://www.youtube.com/@VolleyBallDompierresurHelpe", "youtube_logo.png"], ["Linktree", "https://linktr.ee/frlvolleyballdompierresurhelpe", "linktree.jpeg"], ["AssoConnect", "https://foyer-rural-laique-volley-dompierre.assoconnect.com/contacts/login?redirect=%2Forganization%2F799335%2Fhome", "assoconnectlogo.webp"]];
+const essai = "mailto:contact@volleyballdompierre.fr?subject=" + encodeURIComponent("Demande de séance d'essai") + "&body=" + encodeURIComponent("Bonjour,\n\nJe souhaite participer à une séance d'essai gratuite.\n\nNom et prénom :\nDate de naissance :\nTéléphone :\n\nMerci !");
 const card = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100";
 ---
 <Layout title="Contact & Horaires" description="Horaires d'entraînement, adresse, contact et catégories du club de volley de Dompierre-sur-Helpe.">
@@ -39,6 +40,7 @@ const card = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100";
         <section class={card}>
           <h2 class="mb-3 text-xl font-bold text-club">Adhésions</h2>
           <p>Adultes <strong>50 €</strong> · Jeunes <strong>40 €</strong> · Licence incluse · 3 séances d'essai gratuites · Pass'Sport accepté</p>
+          <a href={essai} class="mt-4 inline-block rounded-full bg-club px-5 py-2.5 font-semibold text-white transition hover:bg-club-dark">✉️ Demander une séance d'essai gratuite</a>
         </section>
         <section class={card + " overflow-x-auto"}>
           <h2 class="mb-3 text-xl font-bold text-club">Catégories <span class="text-sm font-normal text-slate-500">(saison {saison - 1}-{saison})</span></h2>

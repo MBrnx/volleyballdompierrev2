@@ -7,7 +7,7 @@ const actus = (await getSheet("actualites")).sort((a, b) => +(parseDate(b.date) 
 const PAGE = 5;
 ---
 <Layout title="Actualités" description="Toutes les actualités du club de volley de Dompierre-sur-Helpe : matchs, résultats, photos et annonces.">
-  <main class="mx-auto max-w-3xl px-4 py-12">
+  <main id="main" class="mx-auto max-w-3xl px-4 py-12">
     <h1 class="text-center text-4xl font-extrabold tracking-tight">Actualités du club</h1>
     <div class="mt-10 space-y-6">
       {actus.length === 0 && <p class="text-center text-slate-500">Aucune actualité pour le moment.</p>}

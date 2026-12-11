@@ -1,8 +1,8 @@
 ---
 import { u, abs } from "../../lib/url";
 import Layout from "../../layouts/Layout.astro";
-import { SENIORS } from "../../data/teams";
-import { getSheet, getResults, teamStats, teamForm } from "../../lib/sheets";
+import { SENIORS, CAL_TEAMS } from "../../data/teams";
+import { getSheet, getResults, parseDate, teamStats, teamForm } from "../../lib/sheets";
 
 export function getStaticPaths() {
   return SENIORS.map(t => ({ params: { slug: t.slug }, props: { t } }));
@@ -12,6 +12,11 @@ const [joueurs, resultats] = await Promise.all([getSheet("joueurs"), getResults(
 const players = joueurs.filter(p => (p.equipe || "").trim() === t.team);
 const s = teamStats(resultats, t.team);
 const form = teamForm(resultats, t.team);
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const prochains = (await getSheet("matchs_avenir")).map(r => ({ ...r, d: parseDate(r.date) }))
+  .filter(r => r.d && r.d >= today && [r.equipe, r.adversaire].some(x => (x || "").trim() === t.team))
+  .sort((a, b) => +a.d! - +b.d!).slice(0, 3);
+const calSlug = CAL_TEAMS.find(c => c[1] === t.team)?.[0];
 const coach = players[0]?.coach || "Non renseigné";
 const kpis = [["Matchs joués", s.played], ["Victoires", s.wins], ["Défaites", s.losses], ["% de victoire", `${s.rate}%`]];
 ---
@@ -40,6 +45,20 @@ const kpis = [["Matchs joués", s.played], ["Victoires", s.wins], ["Défaites", 
         </div>
       </div>
     </div>
+
+    <h2 class="mt-12 text-2xl font-bold text-club">Prochains matchs</h2>
+    {prochains.length === 0 ? <p class="mt-4 text-slate-500">Aucun match programmé pour le moment.</p> : (
+      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+        {prochains.map(m => (
+          <article class="rounded-2xl border-l-4 border-club bg-white p-4 shadow-sm">
+            <p class="text-sm font-semibold capitalize text-club">{m.d!.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}{m.heure ? ` · ${m.heure}` : ""}</p>
+            <p class="mt-1 font-bold">{m.equipe} <span class="font-normal text-slate-400">vs</span> {m.adversaire}</p>
+            <p class="text-sm text-slate-500">{m.lieu}</p>
+          </article>
+        ))}
+      </div>
+    )}
+    {calSlug && <a href={`webcal://${new URL(Astro.site!).host}${u(`/calendrier/${calSlug}.ics`)}`} class="mt-4 inline-block rounded-full border border-club px-4 py-2 text-sm font-semibold text-club hover:bg-club hover:text-white">📅 S'abonner au calendrier de l'équipe</a>}
 
     <h2 class="mt-12 text-2xl font-bold text-club">{t.players}</h2>
     {players.length === 0
