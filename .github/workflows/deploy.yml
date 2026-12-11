@@ -1,31 +1,39 @@
-name: Deploy to GitHub Pages
-
+name: Déploiement
 on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
+  push: { branches: [main] }
+  schedule: [{ cron: "*/30 * * * *" }]   # reconstruit le site toutes les 30 min (données Google Sheets à jour)
+  workflow_dispatch: {}
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout your repository using git
-        uses: actions/checkout@v4
-      - name: Install, build, and upload your site
-        uses: withastro/action@v3
-
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Configuration (production ou prévisualisation)
+        run: |
+          # Variables du dépôt (Settings > Secrets and variables > Actions > Variables) :
+          #   PREVIEW = true            -> mode prévisualisation (noindex, adresse github.io)
+          #   ONESIGNAL_APP_ID = ...    -> application OneSignal à utiliser (test ou production)
+          if [ "${{ vars.PREVIEW }}" = "true" ]; then
+            REPO="${{ github.event.repository.name }}"; OWNER="$(echo '${{ github.repository_owner }}' | tr 'A-Z' 'a-z')"
+            if [[ "$REPO" == *.github.io ]]; then echo "ASTRO_SITE=https://$REPO" >> $GITHUB_ENV; echo "ASTRO_BASE=/" >> $GITHUB_ENV
+            else echo "ASTRO_SITE=https://$OWNER.github.io" >> $GITHUB_ENV; echo "ASTRO_BASE=/$REPO" >> $GITHUB_ENV; fi
+            echo "PUBLIC_PREVIEW=true" >> $GITHUB_ENV
+          fi
+          echo "Application OneSignal utilisée : '${{ vars.ONESIGNAL_APP_ID }}' (vide = production)"
+          if [ "${{ vars.PREVIEW }}" = "true" ] && [ -z "${{ vars.ONESIGNAL_APP_ID }}" ]; then echo "::warning::Variable de DÉPÔT ONESIGNAL_APP_ID absente : notifications désactivées en prévisualisation."; fi
+          echo "PUBLIC_ONESIGNAL_APP_ID=${{ vars.ONESIGNAL_APP_ID }}" >> $GITHUB_ENV
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - id: d
         uses: actions/deploy-pages@v4
