@@ -9,4 +9,6 @@ export default defineConfig({
   build: { format: "file" },
   integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
+  site: 'https://mbrnx.github.io',
+  base: '/volleyballdompierrev2',
 });
