@@ -43,7 +43,7 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
 
   <main id="main" class="mx-auto max-w-6xl space-y-24 px-4 pb-8">
     <!-- CHIFFRES -->
-    <section class="relative z-10 -mt-16 grid gap-4 sm:grid-cols-3">
+    <section class="relative z-10 -mt-16 grid grid-cols-1 gap-4 sm:grid-cols-3">
       {stats.map(([n, l]) => (
         <div class="rounded-2xl bg-white p-6 text-center shadow-xl shadow-club/10 ring-1 ring-slate-100">
           <p class="text-4xl font-extrabold text-club">{n}</p>
@@ -59,7 +59,7 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
           <h2 class="text-3xl font-extrabold tracking-tight">Prochains matchs</h2>
           <a href={u("/evenements.html")} class="text-sm font-semibold text-club hover:underline">Tout le calendrier →</a>
         </div>
-        <div class="grid gap-4 md:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
           {matchs.map((m, i) => (
             <article class="rounded-2xl border-l-4 border-club bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
               <p class="text-sm font-semibold capitalize text-club">{m.d!.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}{m.heure ? ` · ${m.heure}` : ""}</p>
@@ -79,14 +79,14 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
           <h2 class="text-3xl font-extrabold tracking-tight">Derniers résultats</h2>
           <a href={u("/evenements.html#resultats")} class="text-sm font-semibold text-club hover:underline">Tous les résultats →</a>
         </div>
-        <div class="grid gap-3 md:grid-cols-2">
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
           {derniers.map(r => {
             const o = outcome(r);
             return (
-              <article class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
+              <article class="flex min-w-0 items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
                 <span class:list={["flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-white", o === "V" ? "bg-club" : o === "D" ? "bg-red-500" : "bg-slate-400"]}>{o ?? "–"}</span>
                 <div class="min-w-0">
-                  <p class="truncate font-bold">{r.equipe} <span class="mx-1 rounded bg-slate-100 px-2 py-0.5 text-sm">{r.score}</span> {r.adversaire}</p>
+                  <p class="break-words font-bold leading-snug">{r.equipe} <span class="mx-1 inline-block whitespace-nowrap rounded bg-slate-100 px-2 py-0.5 text-sm">{r.score}</span> {r.adversaire}</p>
                   <p class="text-xs text-slate-500">{r.d!.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</p>
                 </div>
               </article>

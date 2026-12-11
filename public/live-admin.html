@@ -74,6 +74,8 @@
   <button type="button" class="btn btn-submit" onclick="sendScore()">💾 Enregistrer les modifications</button>
   <button type="button" class="btn btn-reset" onclick="resetMatchData()">🔄 Remettre le match à 0</button>
 
+  <button type="button" class="btn" style="background:#6366f1;color:#fff;margin-top:10px" onclick="testNotify()">🔔 Envoyer une notification de test à l'équipe choisie</button>
+
   <div id="status-msg" class="status-msg"></div>
 
 <script>
@@ -103,13 +105,13 @@
     $("disp-away").textContent = state.awayScore;
   }
 
-  function showStatus(message, type = "success") {
+  function showStatus(message, type = "success", ms = 3500) {
     const el = $("status-msg");
     el.textContent = message;
     el.className = "status-msg status-" + type;
     el.style.display = "block";
     clearTimeout(showStatus._t);
-    showStatus._t = setTimeout(() => { el.style.display = "none"; }, 3500);
+    showStatus._t = setTimeout(() => { el.style.display = "none"; }, ms);
   }
 
   // Remet l'interface à zéro (sans envoyer quoi que ce soit au serveur)
@@ -211,6 +213,21 @@
     } catch (e) {
       showStatus("Erreur réseau vers le serveur Worker", "error");
     }
+  }
+
+  async function testNotify() {
+    const key = $("match-select").value, pin = $("admin-pin").value.trim();
+    if (!key) return showStatus("⚠️ Choisissez d'abord une équipe.", "warning");
+    if (!pin) return showStatus("Saisissez le code PIN d'accès", "error");
+    showStatus("Envoi du test…", "warning", 60000);
+    try {
+      const res = await fetch(`${WORKER_URL}/notify-test`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin, tag: "t_" + key.replace("-", "_") }) });
+      const d = await res.json();
+      if (!res.ok) return showStatus(d.error || "Erreur", "error");
+      const lines = (d.results || []).map(r => `Application ${r.app}… : HTTP ${r.status} — ${r.response}`).join("\n");
+      showStatus(d.applications ? lines : "Aucune application OneSignal configurée dans le Worker", d.applications ? "success" : "error", 20000);
+    } catch (e) { showStatus("Erreur réseau vers le Worker", "error"); }
   }
 
   async function resetMatchData() {

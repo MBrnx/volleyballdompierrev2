@@ -25,7 +25,7 @@ const kpis = [["Matchs joués", s.played], ["Victoires", s.wins], ["Défaites", 
     <a href={u("/equipe.html")} class="text-sm font-semibold text-club hover:underline">← Toutes les équipes</a>
     <h1 class="mt-3 text-4xl font-extrabold tracking-tight">{t.title} <span class="text-slate-400">({t.tag})</span></h1>
 
-    <div class="mt-8 grid gap-8 md:grid-cols-2">
+    <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
       <img src={u(`/images/${t.img}`)} alt={`Photo de l'équipe ${t.title}`} class="w-full rounded-2xl object-cover shadow-lg" />
       <div>
         <p class="text-slate-500">Entraînement : <strong class="text-slate-800">{t.horaires}</strong></p>
@@ -48,7 +48,7 @@ const kpis = [["Matchs joués", s.played], ["Victoires", s.wins], ["Défaites", 
 
     <h2 class="mt-12 text-2xl font-bold text-club">Prochains matchs</h2>
     {prochains.length === 0 ? <p class="mt-4 text-slate-500">Aucun match programmé pour le moment.</p> : (
-      <div class="mt-4 grid gap-3 sm:grid-cols-3">
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {prochains.map(m => (
           <article class="rounded-2xl border-l-4 border-club bg-white p-4 shadow-sm">
             <p class="text-sm font-semibold capitalize text-club">{m.d!.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}{m.heure ? ` · ${m.heure}` : ""}</p>
@@ -63,7 +63,7 @@ const kpis = [["Matchs joués", s.played], ["Victoires", s.wins], ["Défaites", 
     <h2 class="mt-12 text-2xl font-bold text-club">{t.players}</h2>
     {players.length === 0
       ? <p class="mt-4 text-slate-500">Aucun joueur répertorié.</p>
-      : <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+      : <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {players.map(p => (
             <li class="flex items-center gap-4 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
               <span class="flex h-10 w-10 items-center justify-center rounded-full bg-club text-sm font-bold text-white">{p.numero || "–"}</span>

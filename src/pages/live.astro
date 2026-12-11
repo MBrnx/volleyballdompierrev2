@@ -41,7 +41,7 @@ const badge = "text-[clamp(.85rem,2.3cqw,1.9rem)] rounded bg-rose-600 px-[1cqw] 
       <p class="text-5xl">📺</p>
       <h2 class="mt-3 text-2xl font-bold">Aucun live en ce moment</h2>
       <p class="mt-2 text-slate-500">Revenez lors d'un jour de match ou abonnez-vous à nos chaînes pour être notifié.</p>
-      <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {CHANNELS.map(c => <a href={c.url} target="_blank" rel="noopener" class="rounded-xl bg-club-light px-4 py-3 font-semibold text-club transition hover:bg-emerald-100">▶ {c.name}</a>)}
       </div>
     </section>
