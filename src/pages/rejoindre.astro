@@ -21,11 +21,6 @@ const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: f
     <h1 class="text-center text-4xl font-extrabold tracking-tight">Rejoindre le club</h1>
     <p class="mx-auto mt-4 max-w-2xl text-center text-lg text-slate-600">Débutant curieux ou joueur confirmé, venez essayer : les trois premières séances sont gratuites.</p>
 
-    <div class="mt-8 flex flex-wrap justify-center gap-3">
-      <a href={essai} class="rounded-full bg-gold px-6 py-3 font-bold text-club-dark shadow-lg transition hover:scale-105">✉️ Demander un essai gratuit</a>
-      <a href={adhesion + "730043-p-adhesion-adulte-saison-2026-2027"} target="_blank" rel="noopener" class="rounded-full bg-club px-6 py-3 font-semibold text-white shadow-lg transition hover:scale-105 hover:bg-club-dark">Adhésion adultes</a>
-      <a href={adhesion + "737751-i-adhesion-jeune-saison-2026-2027"} target="_blank" rel="noopener" class="rounded-full border border-club px-6 py-3 font-semibold text-club transition hover:bg-club hover:text-white">Adhésion jeunes</a>
-    </div>
 
     <h2 class="mt-14 text-2xl font-bold text-club">Questions fréquentes</h2>
     <div class="mt-4 space-y-3">
@@ -35,6 +30,12 @@ const ld = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: f
           <p class="mt-3 text-slate-600">{a}</p>
         </details>
       ))}
+    </div>
+    <h2 class="mt-14 text-2xl font-bold text-club">Prêt à nous rejoindre ?</h2>
+    <div class="mt-6 flex flex-wrap justify-center gap-3">
+      <a href={essai} class="rounded-full bg-gold px-6 py-3 font-bold text-club-dark shadow-lg transition hover:scale-105">✉️ Demander un essai gratuit</a>
+      <a href={adhesion + "730043-p-adhesion-adulte-saison-2026-2027"} target="_blank" rel="noopener" class="rounded-full bg-club px-6 py-3 font-semibold text-white shadow-lg transition hover:scale-105 hover:bg-club-dark">Adhésion adultes</a>
+      <a href={adhesion + "737751-i-adhesion-jeune-saison-2026-2027"} target="_blank" rel="noopener" class="rounded-full border border-club px-6 py-3 font-semibold text-club transition hover:bg-club hover:text-white">Adhésion jeunes</a>
     </div>
     <p class="mt-8 text-center"><a href={u("/contact.html")} class="font-semibold text-club hover:underline">Horaires, catégories et contact →</a></p>
   </main>

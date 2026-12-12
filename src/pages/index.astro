@@ -20,7 +20,7 @@ const derniers = (await getResults()).map(r => ({ ...r, d: parseDate(r.date) }))
 // const SPONSORS = [{ name: "Nom du partenaire", logo: "nom.webp", url: "https://exemple.fr" }];
 
 const years = new Date().getFullYear() - 1966;
-const stats = [["100+", "Adhérents"], ["6", "Équipes séniors"], [String(years), "Années d'existence"]];
+const stats = [["100+", "Adhérents"], ["6", "Équipes séniors", "4 masculines · 2 féminines"], [String(years), "Années d'existence"]];
 const photos = [["femmes_senior.webp", "Équipe Féminine A"], ["hommes_seniorA.webp", "Équipe Masculine A"], ["cadets.webp", "Cadets"], ["minimes.webp", "Minimes"]];
 const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/collect/description/";
 ---
@@ -44,10 +44,11 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
   <main id="main" class="mx-auto max-w-6xl space-y-24 px-4 pb-8">
     <!-- CHIFFRES -->
     <section class="relative z-10 -mt-16 grid grid-cols-1 gap-4 sm:grid-cols-3">
-      {stats.map(([n, l]) => (
+      {stats.map(([n, l, sub]) => (
         <div class="rounded-2xl bg-white p-6 text-center shadow-xl shadow-club/10 ring-1 ring-slate-100">
           <p class="text-4xl font-extrabold text-club">{n}</p>
           <p class="mt-1 text-sm font-medium uppercase tracking-wider text-slate-500">{l}</p>
+          {sub && <p class="mt-0.5 text-xs text-slate-400">{sub}</p>}
         </div>
       ))}
     </section>
@@ -109,7 +110,10 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
 
     <!-- PHOTOS -->
     <section>
-      <h2 class="mb-6 text-center text-3xl font-extrabold tracking-tight">Nos équipes</h2>
+      <div class="mb-6 flex items-end justify-between">
+        <h2 class="text-3xl font-extrabold tracking-tight">Nos équipes</h2>
+        <a href={u("/equipe.html")} class="text-sm font-semibold text-club hover:underline">Toutes les équipes →</a>
+      </div>
       <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
         {photos.map(([src, alt]) => (
           <a href={u("/equipe.html")} class="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-md">

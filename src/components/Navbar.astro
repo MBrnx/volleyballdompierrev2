@@ -7,7 +7,7 @@ const links = [
 ];
 const active = (h: string) => h === "/" ? path === "/" || path === "/index.html" : path.startsWith(h.replace(".html", ""));
 ---
-<header class="sticky top-0 z-50 border-b border-white/10 bg-club-dark/90 text-white backdrop-blur-lg">
+<header class="sticky top-0 z-50 border-b border-white/10 bg-club-dark text-white lg:bg-club-dark/90 lg:backdrop-blur-lg">
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
     <a href={u("/")} class="flex items-center gap-3 font-bold tracking-tight">
       <img src={u("/images/LogoDompierre.png")} alt="Logo du club" class="h-10 w-10 object-contain" />
