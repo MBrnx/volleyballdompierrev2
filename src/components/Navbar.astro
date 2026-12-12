@@ -2,7 +2,7 @@
 import { u, abs } from "../lib/url";
 const path = Astro.url.pathname.replace(u(""), "") || "/";
 const links = [
-  ["Accueil", "/"], ["Équipes", "/equipe.html"], ["Actualités", "/actu.html"],
+  ["Accueil", "/"], ["Équipes", "/equipe.html"], ["Actualités", "/actu.html"], ["Galerie", "/galerie.html"],
   ["Live", "/live.html"], ["Calendriers", "/evenements.html"], ["Contact", "/contact.html"],
 ];
 const active = (h: string) => h === "/" ? path === "/" || path === "/index.html" : path.startsWith(h.replace(".html", ""));
@@ -11,11 +11,11 @@ const active = (h: string) => h === "/" ? path === "/" || path === "/index.html"
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
     <a href={u("/")} class="flex items-center gap-3 font-bold tracking-tight">
       <img src={u("/images/LogoDompierre.png")} alt="Logo du club" class="h-10 w-10 object-contain" />
-      <span class="hidden sm:block">Volley Dompierre</span>
+      <span class="hidden xl:block">Volley Dompierre</span>
     </a>
-    <nav class="hidden gap-1 md:flex">
+    <nav class="hidden gap-1 lg:flex">
       {links.map(([label, href]) => (
-        <a href={u(href)} class:list={["rounded-full px-4 py-2 text-sm font-medium transition", active(href) ? "bg-white/15" : "hover:bg-white/10"]}>
+        <a href={u(href)} class:list={["rounded-full px-3 py-2 text-sm font-medium transition", active(href) ? "bg-white/15" : "hover:bg-white/10"]}>
           {label === "Live" ? <span class="mr-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-red-500"></span> : null}{label}
         </a>
       ))}
@@ -25,12 +25,12 @@ const active = (h: string) => h === "/" ? path === "/" || path === "/index.html"
       <button id="theme" aria-label="Changer de thème" class="rounded-full p-2 hover:bg-white/10">
         <span class="dark:hidden">🌙</span><span class="hidden dark:inline">☀️</span>
       </button>
-      <button id="menu-btn" class="rounded-lg p-2 hover:bg-white/10 md:hidden" aria-label="Ouvrir le menu" aria-expanded="false">
+      <button id="menu-btn" class="rounded-lg p-2 hover:bg-white/10 lg:hidden" aria-label="Ouvrir le menu" aria-expanded="false">
         <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
       </button>
     </div>
   </div>
-  <nav id="menu" class="hidden border-t border-white/10 px-4 pb-4 md:hidden">
+  <nav id="menu" class="hidden border-t border-white/10 px-4 pb-4 lg:hidden">
     {links.map(([label, href]) => (
       <a href={u(href)} class:list={["mt-2 block rounded-xl px-4 py-3 font-medium", active(href) ? "bg-white/15" : "hover:bg-white/10"]}>{label}</a>
     ))}

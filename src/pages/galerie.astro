@@ -1,0 +1,49 @@
+---
+import { u } from "../lib/url";
+import Layout from "../layouts/Layout.astro";
+import { getSheet, parseDate } from "../lib/sheets";
+import { parseImages } from "../lib/text";
+
+// Onglet « galerie » du Google Sheet : titre | date | description (facultatif) | images (adresses séparées par des virgules)
+const albums = (await getSheet("galerie"))
+  .map(r => ({ ...r, d: parseDate(r.date), imgs: parseImages(r.images) }))
+  .filter(a => a.imgs.length)
+  .sort((a, b) => +(b.d ?? 0) - +(a.d ?? 0));
+const src = (url: string) => (url.startsWith("images/") ? u("/" + url) : url);
+---
+<Layout title="Galerie photos" description="Les photos des matchs, tournois et événements du club de volley de Dompierre-sur-Helpe.">
+  <main id="main" class="mx-auto max-w-6xl px-4 py-12">
+    <h1 class="text-center text-4xl font-extrabold tracking-tight">Galerie photos</h1>
+    {albums.length === 0 && <p class="mt-10 text-center text-slate-500">Les photos arrivent bientôt.</p>}
+    <div class="mt-10 space-y-14">
+      {albums.map(a => (
+        <section data-album>
+          <h2 class="text-2xl font-bold text-club">{a.titre || "Photos"}</h2>
+          <p class="text-sm text-slate-500">{a.d?.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}{a.description ? ` · ${a.description}` : ""}</p>
+          <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {a.imgs.map(im => <img src={src(im.url)} alt={`${a.titre || "Photo"} – photo du club`} loading="lazy" data-zoom class="aspect-square w-full cursor-zoom-in rounded-xl object-cover transition hover:opacity-90" />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+  <dialog id="lb" class="m-auto max-h-[92vh] max-w-[92vw] rounded-2xl bg-transparent p-0 backdrop:bg-black/85">
+    <img id="lb-img" alt="" class="max-h-[92vh] max-w-[92vw] rounded-2xl" />
+    <button id="lb-prev" aria-label="Photo précédente" class="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 px-3 py-2 text-2xl text-white hover:bg-black/70">‹</button>
+    <button id="lb-next" aria-label="Photo suivante" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 px-3 py-2 text-2xl text-white hover:bg-black/70">›</button>
+  </dialog>
+</Layout>
+<script>
+  const lb = document.getElementById("lb") as HTMLDialogElement, img = document.getElementById("lb-img") as HTMLImageElement;
+  let list: HTMLImageElement[] = [], i = 0;
+  const show = () => { img.src = list[i].src; img.alt = list[i].alt; };
+  const step = (d: number) => { i = (i + d + list.length) % list.length; show(); };
+  document.querySelectorAll<HTMLImageElement>("img[data-zoom]").forEach(el => el.addEventListener("click", () => {
+    list = [...el.closest("[data-album]")!.querySelectorAll<HTMLImageElement>("img[data-zoom]")];
+    i = list.indexOf(el); show(); lb.showModal();
+  }));
+  document.getElementById("lb-prev")!.addEventListener("click", e => { e.stopPropagation(); step(-1); });
+  document.getElementById("lb-next")!.addEventListener("click", e => { e.stopPropagation(); step(1); });
+  lb.addEventListener("click", () => lb.close());
+  addEventListener("keydown", e => { if (!lb.open) return; if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+</script>
