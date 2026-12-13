@@ -7,8 +7,8 @@ import Footer from "../components/Footer.astro";
 import LiveBanner from "../components/LiveBanner.astro";
 import NotifButton from "../components/NotifButton.astro";
 
-interface Props { title: string; description?: string; image?: string; raw?: boolean }
-const { title, description = "Club de volley-ball de Dompierre-sur-Helpe : équipes, matchs, résultats, live et horaires.", image = "/images/LogoDompierre.png", raw = false } = Astro.props;
+interface Props { title: string; description?: string; image?: string; raw?: boolean; noindex?: boolean }
+const { title, description = "Club de volley-ball de Dompierre-sur-Helpe : équipes, matchs, résultats, live et horaires.", image = "/images/LogoDompierre.png", raw = false, noindex = false } = Astro.props;
 const fullTitle = raw ? title : `${title} – FRL Volley-Ball Dompierre sur Helpe`;
 const preview = import.meta.env.PUBLIC_PREVIEW === "true";
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -30,7 +30,7 @@ const ld = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {preview && <meta name="robots" content="noindex, nofollow" />}
+    {(preview || noindex) && <meta name="robots" content="noindex, nofollow" />}
     <link rel="manifest" href={u("/manifest.webmanifest")} />
     <meta name="theme-color" content="#0b3d2a" />
     <link rel="apple-touch-icon" href={u("/icons/apple-touch-icon.png")} />

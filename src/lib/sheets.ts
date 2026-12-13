@@ -55,9 +55,20 @@ export function teamStats(results: Row[], team: string) {
 }
 
 // Résultats saisis à la main (« resultats ») + ceux du Google Form (« reponses_resultats »)
+const norm = (s?: string) => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// Identifiant d'un match : insensible aux accents, majuscules, espaces et au format de la date
+export function matchKey(r: Row): string {
+  const d = parseDate(r.date);
+  return `${d ? `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` : norm(r.date)}|${norm(r.equipe)}|${norm(r.adversaire)}`;
+}
+
 export async function getResults(): Promise<Row[]> {
   const [a, b] = await Promise.all([getSheet("resultats"), getSheet("reponses_resultats")]);
-  return [...a, ...b];
+  const seen = new Set<string>();
+  return [...a, ...b].filter(r => { // un même match saisi deux fois n'apparaît qu'une fois
+    if (!r.equipe || !r.adversaire) return true;
+    const k = matchKey(r); if (seen.has(k)) return false; seen.add(k); return true;
+  });
 }
 
 export function scoreOf(r: Row): [number, number] | null {
@@ -81,3 +92,7 @@ export function teamForm(results: Row[], team: string, n = 5) {
     .sort((a, b) => +b.d! - +a.d!).slice(0, n).reverse()
     .map(x => { const left = (x.r.equipe || "").trim() === team; const [us, them] = left ? x.p! : [x.p![1], x.p![0]]; return { win: us > them, label: `${x.r.equipe} ${x.r.score} ${x.r.adversaire}` }; });
 }
+
+// Résultat d'un tournoi jeunes : adversaire « Tournoi », score = classement (« 1er - », « 2ème - »…)
+export const isTournoi = (r: Row) => /^tournoi/i.test((r.adversaire || "").trim()) || /^tournoi/i.test((r.equipe || "").trim());
+export const cleanScore = (s?: string) => (s || "").replace(/\s*[-–—]\s*$/, "").trim();

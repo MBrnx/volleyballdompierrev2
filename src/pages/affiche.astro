@@ -1,0 +1,135 @@
+---
+import { u } from "../lib/url";
+import Layout from "../layouts/Layout.astro";
+import { getSheet, parseDate } from "../lib/sheets";
+
+const p2 = (n: number) => String(n).padStart(2, "0");
+const data = (await getSheet("matchs_avenir")).map(r => ({ ...r, d: parseDate(r.date) })).filter(r => r.d && r.equipe && r.adversaire)
+  .map(r => ({ iso: `${r.d!.getFullYear()}-${p2(r.d!.getMonth() + 1)}-${p2(r.d!.getDate())}`, heure: r.heure || "", equipe: r.equipe.trim(), adversaire: r.adversaire.trim(), lieu: (r.lieu || "").trim() }));
+const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
+---
+<Layout title="Affiche du week-end" noindex description="Outil interne : génère l'image des matchs du week-end.">
+  <main id="main" class="mx-auto max-w-5xl px-4 py-10">
+    <h1 class="text-3xl font-extrabold tracking-tight">Affiche des matchs du week-end</h1>
+    <p class="mt-2 text-slate-500">Choisissez le week-end, téléchargez l'image puis publiez-la sur Facebook avec le texte proposé. Les données viennent de l'onglet « matchs_avenir ».</p>
+
+    <div class="mt-6 grid gap-8 lg:grid-cols-2">
+      <div>
+        <div class="flex flex-wrap items-end gap-4">
+          <label class="text-sm font-semibold">Week-end<br /><select id="we" class={field}></select></label>
+          <label class="text-sm font-semibold">Format<br />
+            <select id="fmt" class={field}><option value="1350">Portrait 1080×1350</option><option value="1080">Carré 1080×1080</option></select></label>
+          <label class="flex items-center gap-2 pb-2 text-sm font-semibold"><input type="checkbox" id="lieu" checked /> Afficher le lieu</label>
+        </div>
+        <canvas id="cv" class="mt-5 w-full max-w-md rounded-2xl shadow-lg"></canvas>
+        <button id="dl" class="mt-4 rounded-full bg-club px-6 py-3 font-semibold text-white hover:bg-club-dark">⬇ Télécharger l'image</button>
+      </div>
+      <div>
+        <p class="text-sm font-semibold">Texte du post Facebook (modifiable)</p>
+        <textarea id="txt" rows="14" class={field + " mt-2 w-full"}></textarea>
+        <button id="cp" class="mt-3 rounded-full border border-club px-5 py-2 font-semibold text-club hover:bg-club hover:text-white">📋 Copier le texte</button>
+        <p id="msg" class="mt-2 min-h-5 text-sm font-semibold text-club"></p>
+      </div>
+    </div>
+  </main>
+  <script type="application/json" id="data" set:html={JSON.stringify(data).replace(/</g, "\\u003c")} />
+  <div id="cfg" data-logo={u("/images/LogoDompierre.png")} hidden></div>
+</Layout>
+<script>
+  type M = { iso: string; heure: string; equipe: string; adversaire: string; lieu: string };
+  const DATA: M[] = JSON.parse(document.getElementById("data")!.textContent || "[]");
+  const $ = (id: string) => document.getElementById(id) as any;
+  const DAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  const toDate = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
+  const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const longDay = (d: Date) => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  const fmtTime = (h: string) => { const m = /(\d{1,2})\s*[h:]\s*(\d{2})?/i.exec(h || ""); return m ? `${m[1]}h${m[2] || "00"}` : ""; };
+  const isHome = (m: M) => m.lieu.toLowerCase().includes("dompierre");
+
+  // Week-end = vendredi, samedi, dimanche, regroupés autour du samedi
+  function saturdayOf(d: Date): Date | null {
+    const w = d.getDay(), off = w === 5 ? 1 : w === 6 ? 0 : w === 0 ? -1 : null;
+    if (off === null) return null;
+    const s = new Date(d); s.setDate(d.getDate() + off); return s;
+  }
+  const weekends = new Map<string, M[]>();
+  for (const m of DATA) { const s = saturdayOf(toDate(m.iso)); if (s) { const k = isoOf(s); weekends.set(k, [...(weekends.get(k) || []), m]); } }
+  const keys = [...weekends.keys()].sort();
+  const sundayOf = (k: string) => { const d = toDate(k); d.setDate(d.getDate() + 1); return d; };
+  const weLabel = (k: string) => `${cap(longDay(toDate(k)))} – ${cap(longDay(sundayOf(k)))}`;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+
+  $("we").innerHTML = keys.length ? keys.map(k => `<option value="${k}">${weLabel(k)}</option>`).join("") : `<option value="">Aucun match le week-end</option>`;
+  const next = keys.find(k => sundayOf(k) >= today); if (next) $("we").value = next;
+
+  const sorted = (k: string) => [...(weekends.get(k) || [])].sort((a, b) => a.iso.localeCompare(b.iso) || fmtTime(a.heure).padStart(5, "0").localeCompare(fmtTime(b.heure).padStart(5, "0")));
+
+  function caption(k: string) {
+    const list = sorted(k); if (!list.length) return "";
+    let out = `🏐 MATCHS DU WEEK-END\n${weLabel(k)}\n`;
+    for (const iso of [...new Set(list.map(m => m.iso))]) {
+      out += `\n📅 ${cap(longDay(toDate(iso)))}\n`;
+      for (const m of list.filter(x => x.iso === iso)) out += `🕗 ${fmtTime(m.heure) || "horaire à confirmer"} – ${m.equipe} 🆚 ${m.adversaire} (${isHome(m) ? "domicile" : "extérieur"})\n`;
+    }
+    if (list.some(isHome)) out += `\n📍 Salle François Rivart, Dompierre-sur-Helpe`;
+    return out + `\n\nVenez nombreux encourager nos équipes ! 💚\n🔗 volleyballdompierre.fr`;
+  }
+
+  const rr = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  };
+  const loadLogo = () => new Promise<HTMLImageElement | null>(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = $("cfg").dataset.logo; });
+
+  async function draw() {
+    const k = $("we").value, list = sorted(k), W = 1080, H = Number($("fmt").value);
+    const cv = $("cv") as HTMLCanvasElement; cv.width = W; cv.height = H;
+    const c = cv.getContext("2d")!;
+    await document.fonts.load('700 40px "Inter Variable"').catch(() => {});
+    const F = (w: number, s: number) => `${w} ${s}px "Inter Variable", Arial, sans-serif`;
+    const fit = (t: string, maxW: number, w: number, size: number, min = 18) => { let s = size; c.font = F(w, s); while (c.measureText(t).width > maxW && s > min) { s -= 1; c.font = F(w, s); } return s; };
+
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b3d2a"); g.addColorStop(1, "#198754");
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+    const logo = await loadLogo(); if (logo) c.drawImage(logo, 50, 40, 150, 150);
+    c.fillStyle = "#fff"; c.textAlign = "left"; c.textBaseline = "alphabetic";
+    fit("MATCHS DU WEEK-END", 800, 800, 66); c.fillText("MATCHS DU WEEK-END", 230, 105);
+    const lab = k ? weLabel(k) : "Aucun match programmé";
+    c.fillStyle = "#fbbf24"; fit(lab, 800, 600, 34); c.fillText(lab, 230, 160);
+
+    const top = 230, bottom = H - 120, dayH = 66, gap = 14;
+    const days = [...new Set(list.map(m => m.iso))];
+    const rowH = Math.max(66, Math.min(150, (bottom - top - days.length * dayH - Math.max(list.length - 1, 0) * gap) / Math.max(list.length, 1)));
+    let y = top;
+    for (const iso of days) {
+      c.fillStyle = "#fbbf24"; c.font = F(800, 34); c.fillText(longDay(toDate(iso)).toUpperCase(), 50, y + 40);
+      c.fillRect(50, y + 52, 980, 3); y += dayH;
+      for (const m of list.filter(x => x.iso === iso)) {
+        c.fillStyle = "#fff"; rr(c, 50, y, 980, rowH, 22); c.fill();
+        c.textAlign = "center"; c.fillStyle = "#198754"; c.font = F(800, Math.round(rowH * 0.36)); c.fillText(fmtTime(m.heure) || "–", 145, y + rowH / 2 + rowH * 0.13);
+        c.textAlign = "left"; c.fillStyle = "#0f172a";
+        const showLieu = $("lieu").checked && m.lieu, tx = 260, tw = 980 - 210 - 215;
+        const title = `${m.equipe}  –  ${m.adversaire}`;
+        fit(title, tw, 700, Math.round(rowH * 0.3)); c.fillText(title, tx, y + rowH / 2 + (showLieu ? -4 : rowH * 0.1));
+        if (showLieu) { c.fillStyle = "#64748b"; fit(m.lieu, tw, 500, Math.round(rowH * 0.2), 16); c.fillText(m.lieu, tx, y + rowH / 2 + rowH * 0.24); }
+        const home = isHome(m);
+        c.fillStyle = home ? "#198754" : "#d97706"; rr(c, 1030 - 190, y + rowH / 2 - 22, 175, 44, 22); c.fill();
+        c.fillStyle = "#fff"; c.textAlign = "center"; c.font = F(800, 21); c.fillText(home ? "DOMICILE" : "EXTÉRIEUR", 1030 - 190 + 87.5, y + rowH / 2 + 8);
+        c.textAlign = "left"; y += rowH + gap;
+      }
+    }
+    if (!list.length) { c.fillStyle = "#fff"; c.textAlign = "center"; c.font = F(600, 40); c.fillText("Aucun match ce week-end", W / 2, H / 2); }
+    c.textAlign = "center"; c.fillStyle = "#fff"; c.font = F(700, 34); c.fillText("volleyballdompierre.fr", W / 2, H - 62);
+    c.fillStyle = "rgba(255,255,255,.75)"; c.font = F(500, 24); c.fillText("FRL Volley-Ball Dompierre-sur-Helpe", W / 2, H - 28);
+    $("txt").value = caption(k);
+  }
+
+  ["we", "fmt", "lieu"].forEach(id => $(id).addEventListener("change", draw));
+  $("dl").addEventListener("click", () => ($("cv") as HTMLCanvasElement).toBlob(b => {
+    if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `matchs-weekend-${$("we").value || "affiche"}.png`; a.click();
+  }));
+  $("cp").addEventListener("click", async () => { try { await navigator.clipboard.writeText($("txt").value); $("msg").textContent = "✅ Texte copié"; } catch { $("msg").textContent = "Copie impossible : sélectionnez le texte à la main."; } });
+  draw();
+</script>

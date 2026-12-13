@@ -1,7 +1,7 @@
 ---
 import { u, abs } from "../lib/url";
 import Layout from "../layouts/Layout.astro";
-import { getSheet, getResults, parseDate, outcome } from "../lib/sheets";
+import { getSheet, getResults, parseDate, outcome, isTournoi, cleanScore } from "../lib/sheets";
 
 const today = new Date(); today.setHours(0, 0, 0, 0);
 const matchs = (await getSheet("matchs_avenir"))
@@ -85,9 +85,9 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
             const o = outcome(r);
             return (
               <article class="flex min-w-0 items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
-                <span class:list={["flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-white", o === "V" ? "bg-club" : o === "D" ? "bg-red-500" : "bg-slate-400"]}>{o ?? "–"}</span>
+                <span class:list={["flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-white", isTournoi(r) ? "bg-gold !text-club-dark" : o === "V" ? "bg-club" : o === "D" ? "bg-red-500" : "bg-slate-400"]}>{isTournoi(r) ? "🏆" : (o ?? "–")}</span>
                 <div class="min-w-0">
-                  <p class="break-words font-bold leading-snug">{r.equipe} <span class="mx-1 inline-block whitespace-nowrap rounded bg-slate-100 px-2 py-0.5 text-sm">{r.score}</span> {r.adversaire}</p>
+                  <p class="break-words font-bold leading-snug">{r.equipe} <span class="mx-1 inline-block whitespace-nowrap rounded bg-slate-100 px-2 py-0.5 text-sm">{cleanScore(r.score)}</span> {r.adversaire}</p>
                   <p class="text-xs text-slate-500">{r.d!.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</p>
                 </div>
               </article>
