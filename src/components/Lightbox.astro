@@ -1,0 +1,27 @@
+<dialog id="vbd-lb" class="m-auto max-h-[96vh] max-w-[96vw] rounded-2xl bg-transparent p-0 backdrop:bg-black/90">
+  <img id="vbd-lb-img" alt="" class="max-h-[96vh] max-w-[96vw] rounded-2xl object-contain" />
+  <button id="vbd-lb-close" aria-label="Fermer" class="absolute right-2 top-2 rounded-full bg-black/60 px-3 py-1 text-xl text-white hover:bg-black/80">✕</button>
+  <button id="vbd-lb-prev" aria-label="Photo précédente" class="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 px-3 py-2 text-2xl text-white hover:bg-black/70">‹</button>
+  <button id="vbd-lb-next" aria-label="Photo suivante" class="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/50 px-3 py-2 text-2xl text-white hover:bg-black/70">›</button>
+</dialog>
+<script>
+  // Toute image portant l'attribut data-zoom s'agrandit au clic ; les images d'un même album / article se suivent avec les flèches.
+  const lb = document.getElementById("vbd-lb") as HTMLDialogElement, img = document.getElementById("vbd-lb-img") as HTMLImageElement;
+  const prev = document.getElementById("vbd-lb-prev")!, next = document.getElementById("vbd-lb-next")!;
+  let list: HTMLImageElement[] = [], i = 0;
+  const show = () => { img.src = list[i].currentSrc || list[i].src; img.alt = list[i].alt; prev.hidden = next.hidden = list.length < 2; };
+  const step = (d: number) => { i = (i + d + list.length) % list.length; show(); };
+  document.addEventListener("click", e => {
+    const t = (e.target as HTMLElement).closest<HTMLImageElement>("img[data-zoom]");
+    if (!t) return;
+    e.preventDefault();
+    const g = t.closest("[data-zoomgroup],[data-album],article");
+    list = g ? [...g.querySelectorAll<HTMLImageElement>("img[data-zoom]")] : [t];
+    i = Math.max(0, list.indexOf(t)); show(); lb.showModal();
+  });
+  prev.addEventListener("click", e => { e.stopPropagation(); step(-1); });
+  next.addEventListener("click", e => { e.stopPropagation(); step(1); });
+  document.getElementById("vbd-lb-close")!.addEventListener("click", () => lb.close());
+  lb.addEventListener("click", () => lb.close());
+  addEventListener("keydown", e => { if (!lb.open) return; if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+</script>

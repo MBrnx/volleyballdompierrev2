@@ -1,8 +1,9 @@
 ---
 import { u, abs } from "../lib/url";
 const path = Astro.url.pathname.replace(u(""), "") || "/";
+// Galerie (désactivée pour l'instant) : ajouter ["Galerie", "/galerie.html"] dans la liste quand elle existera
 const links = [
-  ["Accueil", "/"], ["Équipes", "/equipe.html"], ["Actualités", "/actu.html"], ["Galerie", "/galerie.html"],
+  ["Accueil", "/"], ["Équipes", "/equipe.html"], ["Actualités", "/actu.html"], 
   ["Live", "/live.html"], ["Calendriers", "/evenements.html"], ["Contact", "/contact.html"],
 ];
 const active = (h: string) => h === "/" ? path === "/" || path === "/index.html" : path.startsWith(h.replace(".html", ""));
@@ -10,7 +11,7 @@ const active = (h: string) => h === "/" ? path === "/" || path === "/index.html"
 <header class="sticky top-0 z-50 border-b border-white/10 bg-club-dark text-white lg:bg-club-dark/90 lg:backdrop-blur-lg">
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
     <a href={u("/")} class="flex items-center gap-3 font-bold tracking-tight">
-      <img src={u("/images/LogoDompierre.png")} alt="Logo du club" class="h-10 w-10 object-contain" />
+      <img src={u("/images/LogoDompierre.png")} alt="Logo du club" class="h-10 w-10 rounded-lg object-contain" />
       <span class="hidden xl:block">Volley Dompierre</span>
     </a>
     <nav class="hidden gap-1 lg:flex">

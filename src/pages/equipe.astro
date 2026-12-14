@@ -30,7 +30,7 @@ import { SENIORS, JEUNES, BUREAU } from "../data/teams";
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {JEUNES.map(t => (
           <div class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100">
-            <img src={u(`/images/${t.img}`)} alt={t.title} loading="lazy" class="aspect-[4/3] w-full object-cover" />
+            <img src={u(`/images/${t.img}`)} alt={t.title} loading="lazy" data-zoom class="aspect-[4/3] w-full cursor-zoom-in object-cover" />
             <div class="p-4"><h3 class="font-bold">{t.title}</h3><p class="text-sm text-slate-500">{t.horaires}</p></div>
           </div>
         ))}

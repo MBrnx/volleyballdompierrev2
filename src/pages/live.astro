@@ -32,7 +32,7 @@ const badge = "text-[clamp(.85rem,2.3cqw,1.9rem)] rounded bg-rose-600 px-[1cqw] 
           <span class="flex flex-col items-center border-x border-white/20 px-[1.2cqw] leading-tight"><span id="set" class="text-[clamp(.65rem,1.4cqw,1.15rem)] font-bold text-gold">Set 1</span><span id="sets" class="text-[clamp(.6rem,1.2cqw,.95rem)] opacity-85">(0 - 0)</span></span>
           <span class="flex items-center gap-[1cqw]"><span id="an" class="text-[clamp(.7rem,1.7cqw,1.4rem)] font-semibold uppercase">Adversaire</span><span id="sa" class={badge}>0</span></span>
         </div>
-        <button id="fs" type="button" aria-label="Plein écran" class="absolute bottom-[2.5cqw] right-[2.5cqw] rounded-lg border border-white/25 bg-slate-900/75 px-3 py-1.5 text-white backdrop-blur transition hover:bg-rose-600">⛶</button>
+        <button id="fs" type="button" aria-label="Plein écran" class="absolute z-10 bottom-[2.5cqw] right-[2.5cqw] rounded-lg border border-white/25 bg-slate-900/75 px-3 py-1.5 text-white backdrop-blur transition hover:bg-rose-600">⛶</button>
       </div>
       <div id="thumbs" class="mt-4 hidden gap-3 overflow-x-auto pb-2"></div>
     </section>
@@ -119,13 +119,18 @@ const badge = "text-[clamp(.85rem,2.3cqw,1.9rem)] rounded bg-rose-600 px-[1cqw] 
     document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else { score(); start(); } });
     start();
 
-    // Plein écran (natif, avec repli CSS pour iOS)
-    const box = $("box"), css = () => box.classList.toggle("!fixed") || box.classList.toggle("inset-0") || box.classList.toggle("z-[100]") || box.classList.toggle("!aspect-auto") || box.classList.toggle("!rounded-none");
-    $("fs").addEventListener("click", () => {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else if (box.requestFullscreen) box.requestFullscreen().catch(css);
-      else css();
+    // Plein écran : natif si disponible (PC, Android), sinon plein écran « CSS » (iPhone)
+    const box = $("box"), fs = $("fs");
+    const cssOn = () => box.classList.contains("is-fs");
+    const setCss = on => { box.classList.toggle("is-fs", on); document.body.style.overflow = on ? "hidden" : ""; fs.textContent = on ? "✕" : "⛶"; };
+    fs.addEventListener("click", async () => {
+      if (cssOn()) return setCss(false);
+      if (document.fullscreenElement || document.webkitFullscreenElement) return (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      const req = box.requestFullscreen || box.webkitRequestFullscreen;
+      if (req) { try { await req.call(box); return; } catch (e) {} }
+      setCss(true);
     });
+    addEventListener("keydown", e => { if (e.key === "Escape" && cssOn()) setCss(false); });
   }
   init();
 </script>

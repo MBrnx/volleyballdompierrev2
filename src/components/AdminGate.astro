@@ -1,0 +1,9 @@
+<section id="gate" class="mx-auto mt-10 max-w-sm rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
+  <h2 class="text-lg font-bold">🔒 Accès réservé aux administrateurs</h2>
+  <form id="gate-form" class="mt-4 space-y-3">
+    <input id="gate-pin" type="password" autocomplete="off" placeholder="Code personnel" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2" />
+    <button class="w-full rounded-full bg-club px-4 py-2 font-semibold text-white hover:bg-club-dark">Se connecter</button>
+    <p id="gate-msg" class="min-h-5 text-sm font-semibold text-red-600"></p>
+  </form>
+</section>
+<div id="app" class="hidden"><p id="who" class="mb-4 text-xs text-slate-400"></p><slot /></div>

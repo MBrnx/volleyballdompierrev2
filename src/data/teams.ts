@@ -34,3 +34,13 @@ export const CAL_TEAMS = [
   ["cadets-juniors", "Cadets-Juniors", "Cadets-Juniors"], ["cadettes-juniors", "Cadettes-Juniors", "Cadettes-Juniors"],
   ["benjamins-minimes", "Benjamins-Minimes", "Benjamins-Minimes"],
 ] as const;
+
+// Chaînes YouTube des équipes (post Facebook) : actif = true seulement pour les équipes qui font des lives
+export const LIVE_TEAMS = [
+  { team: "Dompierre A", label: "Masculines A", url: "https://www.youtube.com/@VolleyBallDompierresurHelpeA", actif: true },
+  { team: "Dompierre B", label: "Masculines B", url: "https://www.youtube.com/@VolleyBallDompierresurHelpeB", actif: true },
+  { team: "Dompierre C", label: "Masculines C", url: "https://www.youtube.com/@VolleyBallDompierresurHelpeC", actif: true },
+  { team: "Dompierre D", label: "Masculines D", url: "https://www.youtube.com/@VolleyBallDompierresurHelpeD", actif: false },
+  { team: "Dompierre A Féminine", label: "Féminines A", url: "https://www.youtube.com/@VolleyBallDompierresurHelpeFeA", actif: true },
+  { team: "Dompierre B Féminine", label: "Féminines B", url: "https://www.youtube.com/@VolleyBallDompierresurHelpeFeB", actif: false },
+];

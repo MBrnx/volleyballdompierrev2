@@ -4,10 +4,12 @@ import Layout from "../layouts/Layout.astro";
 import { getSheet, getResults, parseDate, outcome, isTournoi, cleanScore } from "../lib/sheets";
 
 const today = new Date(); today.setHours(0, 0, 0, 0);
+const mins = (h?: string) => { const t = /(\d{1,2})\s*[h:]\s*(\d{2})?/i.exec(h || ""); return t ? +t[1] * 60 + +(t[2] || 0) : 0; };
+const at = (r: any) => +r.d + mins(r.heure) * 60000; // date + heure du match
 const matchs = (await getSheet("matchs_avenir"))
   .map(r => ({ ...r, d: parseDate(r.date) }))
-  .filter(r => r.equipe && r.adversaire && r.d && r.d >= today)
-  .sort((a, b) => +a.d! - +b.d!)
+  .filter(r => r.equipe && r.adversaire && r.d && at(r) >= Date.now() - 2 * 3600e3) // matchs à venir (ou commencés depuis moins de 2 h)
+  .sort((a, b) => at(a) - at(b)) // le plus proche (date + heure) en premier
   .slice(0, 3);
 
 const pad = (n: number) => String(n).padStart(2, "0");

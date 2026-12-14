@@ -1,28 +1,43 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import AdminGate from "../components/AdminGate.astro";
 import { checkSheets } from "../lib/check";
 
-const issues = (await checkSheets()).sort((a, b) => a.tab.localeCompare(b.tab) || a.row - b.row);
-const errors = issues.filter(i => i.level === "erreur");
-// Visible dans le journal GitHub Actions (onglet Actions > dernier déploiement > « Annotations »)
+// Au moment de la construction : les erreurs apparaissent dans les « Annotations » de GitHub Actions
+// (la page elle-même, réservée aux administrateurs, charge ses données depuis le Worker)
+const errors = (await checkSheets()).filter(i => i.level === "erreur");
 for (const i of errors.slice(0, 10)) console.log(`::warning title=Google Sheet::${i.tab} ligne ${i.row} – ${i.problem}`);
-if (errors.length) console.warn(`[controle] ${errors.length} anomalie(s) dans le Google Sheet`);
 ---
 <Layout title="Contrôle du Sheet" noindex description="Outil interne : vérification des données du Google Sheet.">
   <main id="main" class="mx-auto max-w-4xl px-4 py-10">
     <h1 class="text-3xl font-extrabold tracking-tight">Contrôle du Google Sheet</h1>
-    <p class="mt-2 text-sm text-slate-500">Mis à jour à chaque reconstruction du site (quelques minutes après une modification). Les numéros de ligne sont ceux du tableur.</p>
-    {issues.length === 0
-      ? <p class="mt-8 rounded-2xl bg-club-light p-6 font-semibold text-club">✅ Aucune anomalie : toutes les données sont correctes.</p>
-      : <div class="mt-8 overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-100">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-club text-white"><tr><th class="p-3">Onglet</th><th class="p-3">Ligne</th><th class="p-3">Anomalie</th></tr></thead>
-            <tbody>{issues.map(i => (
-              <tr class="border-t"><td class="p-3 font-semibold">{i.tab}</td><td class="p-3">{i.row}</td>
-                <td class="p-3"><span class:list={["mr-2 rounded-full px-2 py-0.5 text-xs font-bold", i.level === "erreur" ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-600"]}>{i.level}</span>{i.problem}</td></tr>
-            ))}</tbody>
-          </table>
-        </div>}
-    <p class="mt-4 text-sm text-slate-500">{errors.length} erreur(s) · {issues.length - errors.length} information(s)</p>
+    <AdminGate>
+      <p class="text-sm text-slate-500">Vérification en direct des données du Sheet. Les numéros de ligne sont ceux du tableur.</p>
+      <div id="report" class="mt-6"></div>
+    </AdminGate>
   </main>
 </Layout>
+<script>
+  import { api, gate } from "../lib/admin";
+  gate(async () => {
+    const box = document.getElementById("report")!; box.textContent = "Analyse en cours…";
+    const { issues } = await api("/admin/controle");
+    box.textContent = "";
+    if (!issues.length) { box.className = "mt-6 rounded-2xl bg-club-light p-6 font-semibold text-club"; box.textContent = "✅ Aucune anomalie : toutes les données sont correctes."; return; }
+    const table = document.createElement("table"); table.className = "w-full text-left text-sm";
+    table.innerHTML = '<thead class="bg-club text-white"><tr><th class="p-3">Onglet</th><th class="p-3">Ligne</th><th class="p-3">Anomalie</th></tr></thead>';
+    const body = document.createElement("tbody");
+    for (const i of issues) {
+      const tr = document.createElement("tr"); tr.className = "border-t";
+      const a = document.createElement("td"); a.className = "p-3 font-semibold"; a.textContent = i.tab;
+      const b = document.createElement("td"); b.className = "p-3"; b.textContent = i.row;
+      const c = document.createElement("td"); c.className = "p-3";
+      const tag = document.createElement("span"); tag.className = "mr-2 rounded-full px-2 py-0.5 text-xs font-bold " + (i.level === "erreur" ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-600"); tag.textContent = i.level;
+      c.append(tag, i.problem); tr.append(a, b, c); body.append(tr);
+    }
+    table.append(body);
+    const wrap = document.createElement("div"); wrap.className = "overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-100"; wrap.append(table); box.append(wrap);
+    const n = issues.filter((i: any) => i.level === "erreur").length;
+    const p = document.createElement("p"); p.className = "mt-4 text-sm text-slate-500"; p.textContent = `${n} erreur(s) · ${issues.length - n} information(s)`; box.append(p);
+  });
+</script>
