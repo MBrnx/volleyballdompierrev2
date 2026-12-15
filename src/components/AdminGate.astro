@@ -1,3 +1,7 @@
+---
+import { u } from "../lib/url";
+const { back = true } = Astro.props;
+---
 <section id="gate" class="mx-auto mt-10 max-w-sm rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100">
   <h2 class="text-lg font-bold">🔒 Accès réservé aux administrateurs</h2>
   <form id="gate-form" class="mt-4 space-y-3">
@@ -6,4 +10,7 @@
     <p id="gate-msg" class="min-h-5 text-sm font-semibold text-red-600"></p>
   </form>
 </section>
-<div id="app" class="hidden"><p id="who" class="mb-4 text-xs text-slate-400"></p><slot /></div>
+<div id="app" class="hidden">
+  <p class="mb-4 text-xs text-slate-400">{back && <a href={u("/admin.html")} class="font-semibold text-club hover:underline">← Espace admin</a>} <span id="who"></span></p>
+  <slot />
+</div>

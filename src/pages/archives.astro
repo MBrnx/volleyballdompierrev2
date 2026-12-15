@@ -1,0 +1,72 @@
+---
+import { u } from "../lib/url";
+import Layout from "../layouts/Layout.astro";
+import { ARCHIVES } from "../data/archives";
+import { getSheet, getResults, parseDate, outcome, isTournoi, cleanScore } from "../lib/sheets";
+
+const CLASS = [["Classement_Excellence", "Excellence masculine"], ["Classement_Excellence_F", "Excellence féminine"], ["Classement_Prom_Excellence", "Promotion Excellence masc."], ["Classement_Honneur", "Honneur masculin"], ["Classement_Honneur_F", "Honneur féminin"], ["Classement_Avesnois", "Avesnois"], ["Classement_Cadets_Juniors", "Cadets-Juniors"], ["Classement_Cadettes_Juniors", "Cadettes-Juniors"], ["Classement_Minimes", "Minimes"], ["Classement_Benjamins", "Benjamins"]];
+const seasons = await Promise.all(ARCHIVES.map(async a => {
+  const results = (await getResults(a.sheetId)).map(r => ({ ...r, d: parseDate(r.date) })).filter(r => r.equipe && r.adversaire)
+    .sort((x, y) => +(y.d ?? 0) - +(x.d ?? 0));
+  const classements = (await Promise.all(CLASS.map(async ([k, l]) => ({ l, rows: (await getSheet(k, a.sheetId)).sort((x, y) => Number(x.Rang) - Number(y.Rang)) })))).filter(c => c.rows.length);
+  const teams = [...new Set(results.map(r => r.equipe.trim()))].sort();
+  return { ...a, results, classements, teams };
+}));
+---
+<Layout title="Archives des saisons" description="Résultats et classements des saisons précédentes du club de volley de Dompierre-sur-Helpe.">
+  <main id="main" class="mx-auto max-w-4xl px-4 py-12">
+    <a href={u("/evenements.html")} class="text-sm font-semibold text-club hover:underline">← Calendriers</a>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight">Archives des saisons</h1>
+    {seasons.length === 0 && <p class="mt-8 text-slate-500">Aucune archive pour le moment.</p>}
+    {seasons.map(s => (
+      <section data-season class="mt-12">
+        <h2 class="text-2xl font-bold text-club">{s.label}</h2>
+
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-lg font-bold">Résultats <span class="text-sm font-normal text-slate-500">({s.results.length})</span></h3>
+          <select data-filter aria-label="Filtrer par équipe" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
+            <option value="">Toutes les équipes</option>
+            {s.teams.map(t => <option value={t.toLowerCase()}>{t}</option>)}
+          </select>
+        </div>
+        <div class="mt-4 space-y-3">
+          {s.results.length === 0 && <p class="rounded-xl bg-white p-6 text-center text-slate-500">Aucun résultat archivé.</p>}
+          {s.results.map(r => {
+            const o = outcome(r);
+            return (
+              <article data-res data-eq={r.equipe.trim().toLowerCase()} class="flex min-w-0 items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
+                <span class:list={["flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-white", isTournoi(r) ? "bg-gold !text-club-dark" : o === "V" ? "bg-club" : o === "D" ? "bg-red-500" : "bg-slate-400"]}>{isTournoi(r) ? "🏆" : (o ?? "–")}</span>
+                <div class="min-w-0">
+                  <p class="break-words font-bold leading-snug">{r.equipe} <span class="mx-1 inline-block whitespace-nowrap rounded bg-slate-100 px-2 py-0.5 text-sm">{cleanScore(r.score)}</span> {r.adversaire}</p>
+                  <p class="text-xs text-slate-500">{r.d ? r.d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : r.date}{r.resume ? ` · ${r.resume}` : ""}</p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {s.classements.length > 0 && <h3 class="mt-10 text-lg font-bold">Classements</h3>}
+        <div class="mt-4 space-y-3">
+          {s.classements.map(c => (
+            <details class="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100">
+              <summary class="cursor-pointer font-semibold">{c.l}</summary>
+              <div class="mt-3 overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="bg-club text-white"><tr><th class="p-2 text-left">#</th><th class="p-2 text-left">Équipe</th>{c.rows[0]?.MJ !== undefined && <><th class="p-2">MJ</th><th class="p-2">MG</th><th class="p-2">MP</th></>}<th class="p-2">Pts</th></tr></thead>
+                  <tbody>{c.rows.map(r => (
+                    <tr class:list={["border-t", /dompierre/i.test(r.Equipe) && "bg-club-light font-semibold"]}><td class="p-2">{r.Rang}</td><td class="p-2">{r.Equipe}</td>{c.rows[0]?.MJ !== undefined && <><td class="p-2 text-center">{r.MJ}</td><td class="p-2 text-center">{r.MG}</td><td class="p-2 text-center">{r.MP}</td></>}<td class="p-2 text-center font-bold">{r.Pts}</td></tr>))}</tbody>
+                </table>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+    ))}
+  </main>
+</Layout>
+<script>
+  document.querySelectorAll<HTMLElement>("[data-season]").forEach(sec => {
+    const sel = sec.querySelector<HTMLSelectElement>("[data-filter]")!;
+    sel.addEventListener("change", () => sec.querySelectorAll<HTMLElement>("[data-res]").forEach(a => a.classList.toggle("hidden", !!sel.value && a.dataset.eq !== sel.value)));
+  });
+</script>

@@ -128,6 +128,5 @@ export function drawAffiche(c: any, W: number, H: number, list: M[], imgs: { bg?
   // Pied de page
   c.fillStyle = "rgba(255,255,255,0.28)"; c.fillRect(48, H - 178, 984, 2);
   if (showLive) { c.fillStyle = "#fff"; c.textAlign = "left"; c.font = F(800, 21); c.fillText("Chaînes YouTube de nos équipes — liens dans le post.", 48, H - 92); }
-  if (imgs.logo) c.drawImage(imgs.logo, 948, H - 150, 80, 80 * imgs.logo.height / imgs.logo.width);
-  c.fillStyle = "#fff"; spaced("VOLLEY BALL", 1032, H - 62, 800, 14, 2, true); spaced("DOMPIERRE", 1032, H - 42, 800, 14, 2, true);
+  if (imgs.logo) { const lw = 110, lh = lw * imgs.logo.height / imgs.logo.width; c.drawImage(imgs.logo, 1032 - lw, H - 60 - lh, lw, lh); }
 }

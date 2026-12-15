@@ -4,12 +4,13 @@ const memo = new Map<string, Promise<Row[]>>();
 export type Row = Record<string, string>;
 
 // Lecture au moment du build (puis reconstruction automatique toutes les 30 min)
-export function getSheet(name: string): Promise<Row[]> {
-  if (!memo.has(name)) {
-    memo.set(name, (async () => {
+export function getSheet(name: string, sheetId: string = SHEET_ID): Promise<Row[]> {
+  const key = `${sheetId}:${name}`;
+  if (!memo.has(key)) {
+    memo.set(key, (async () => {
       for (let i = 0; i < 3; i++) {
         try {
-          const r = await fetch(`https://opensheet.elk.sh/${SHEET_ID}/${name}`);
+          const r = await fetch(`https://opensheet.elk.sh/${sheetId}/${name}`);
           if (r.status >= 400 && r.status < 500 && r.status !== 429) { console.warn(`[sheets] ${name} introuvable (HTTP ${r.status})`); return []; }
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           const d = await r.json();
@@ -25,7 +26,7 @@ export function getSheet(name: string): Promise<Row[]> {
       return [];
     })());
   }
-  return memo.get(name)!;
+  return memo.get(key)!;
 }
 
 export function parseDate(s?: string): Date | null {
@@ -62,8 +63,8 @@ export function matchKey(r: Row): string {
   return `${d ? `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` : norm(r.date)}|${norm(r.equipe)}|${norm(r.adversaire)}`;
 }
 
-export async function getResults(): Promise<Row[]> {
-  const [a, b] = await Promise.all([getSheet("resultats"), getSheet("reponses_resultats")]);
+export async function getResults(sheetId: string = SHEET_ID): Promise<Row[]> {
+  const [a, b] = await Promise.all([getSheet("resultats", sheetId), getSheet("reponses_resultats", sheetId)]);
   const seen = new Set<string>();
   return [...a, ...b].filter(r => { // un même match saisi deux fois n'apparaît qu'une fois
     if (!r.equipe || !r.adversaire) return true;

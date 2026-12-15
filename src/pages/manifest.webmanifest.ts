@@ -10,5 +10,5 @@ export const GET = () => new Response(JSON.stringify({
     { src: u("/icons/icon-512.png"), sizes: "512x512", type: "image/png" },
     { src: u("/icons/maskable-512.png"), sizes: "512x512", type: "image/png", purpose: "maskable" },
   ],
-  shortcuts: [{ name: "Live", url: u("/live.html") }, { name: "Calendriers", url: u("/evenements.html") }],
+  shortcuts: [{ name: "Live", url: u("/live.html") }, { name: "Calendriers", url: u("/evenements.html") }, { name: "Affiche du week-end", url: u("/affiche.html") }, { name: "Contrôle du Sheet", url: u("/controle.html") }],
 }), { headers: { "Content-Type": "application/manifest+json" } });
