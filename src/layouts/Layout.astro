@@ -65,12 +65,12 @@ const ld = {
     <NotifButton />
     <Lightbox />
 
-    <div id="consent" class="fixed inset-x-0 bottom-0 z-[60] hidden border-t border-slate-200 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur">
-      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 text-xs leading-snug">
-        <p class="flex-1">🍪 Mesure d'audience via Umami (sans cookie) et Google Analytics (avec votre accord). <a href={u("/mentions-legales.html")} class="text-club underline">Mentions légales</a></p>
-        <div class="flex shrink-0 gap-1.5">
-          <button onclick="setConsent('accepted')" class="rounded-full bg-club px-3 py-1.5 font-semibold text-white hover:bg-club-dark">Accepter</button>
-          <button onclick="setConsent('refused')" class="rounded-full border px-3 py-1.5 hover:bg-slate-100">Refuser</button>
+    <div id="consent" class="fixed inset-x-0 bottom-0 z-[60] hidden border-t border-slate-200 bg-white p-4 shadow-2xl">
+      <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 text-sm sm:flex-row">
+        <p>🍪 Nous utilisons <strong>Umami</strong> (mesure d'audience anonyme sans cookie) et <strong>Google Analytics</strong> (soumis à votre consentement) pour améliorer le site. <a href={u("/mentions-legales.html")} class="text-club underline">En savoir plus</a></p>
+        <div class="flex shrink-0 gap-2">
+          <button onclick="setConsent('accepted')" class="rounded-full bg-club px-4 py-2 font-semibold text-white hover:bg-club-dark">Accepter</button>
+          <button onclick="setConsent('refused')" class="rounded-full border border-slate-300 px-4 py-2 hover:bg-slate-100">Refuser</button>
         </div>
       </div>
     </div>
