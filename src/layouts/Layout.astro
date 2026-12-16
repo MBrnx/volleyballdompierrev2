@@ -9,16 +9,16 @@ import Lightbox from "../components/Lightbox.astro";
 import NotifButton from "../components/NotifButton.astro";
 
 interface Props { title: string; description?: string; image?: string; raw?: boolean; noindex?: boolean }
-const { title, description = "Club de volley-ball de Dompierre-sur-Helpe : équipes, matchs, résultats, live et horaires.", image = "/images/LogoDompierre.png", raw = false, noindex = false } = Astro.props;
-const fullTitle = raw ? title : `${title} – FRL Volley-Ball Dompierre sur Helpe`;
+const { title, description = "Club de volley-ball de Dompierre-sur-Helpe : équipes, matchs, résultats, live et horaires.", image = "/images/Logo_Couleur_FondClair_V1_25-11-26.png", raw = false, noindex = false } = Astro.props;
+const fullTitle = raw ? title : `${title} – FRL - Volley Ball Dompierre sur Helpe`;
 const preview = import.meta.env.PUBLIC_PREVIEW === "true";
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ld = {
   "@context": "https://schema.org", "@type": "SportsClub",
-  name: "FRL Volley-Ball Dompierre sur Helpe", url: "https://volleyballdompierre.fr",
-  email: "contact@volleyballdompierre.fr", logo: "https://volleyballdompierre.fr/images/LogoDompierre.png",
+  name: "FRL - Volley Ball Dompierre sur Helpe", url: "https://volleyballdompierre.fr",
+  email: "contact@volleyballdompierre.fr", logo: "https://volleyballdompierre.fr/images/Logo_Couleur_FondClair_V1_25-11-26.png",
   sport: "Volleyball",
-  address: { "@type": "PostalAddress", streetAddress: "Salle François Rivart, Rue d'en Haut", addressLocality: "Dompierre-sur-Helpe", postalCode: "59440", addressRegion: "Hauts-de-France", addressCountry: "FR" },
+  address: { "@type": "PostalAddress", streetAddress: "Salle polyvalente, Rue d'en Haut", addressLocality: "Dompierre-sur-Helpe", postalCode: "59440", addressRegion: "Hauts-de-France", addressCountry: "FR" },
   geo: { "@type": "GeoCoordinates", latitude: 50.1425, longitude: 3.86059 },
   sameAs: ["https://www.facebook.com/vbdompierre", "https://www.instagram.com/frlvolleyball/", "https://www.youtube.com/@VolleyBallDompierresurHelpe", "https://linktr.ee/frlvolleyballdompierresurhelpe"],
 };
@@ -38,7 +38,6 @@ const ld = {
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Volley Dompierre" />
     <script is:inline>
-      // Thème appliqué avant l'affichage (évite le flash blanc) : choix mémorisé, sinon réglage du téléphone/PC
       (function () {
         var t = null; try { t = localStorage.getItem("theme"); } catch (e) {}
         var dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -51,7 +50,7 @@ const ld = {
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={abs(image)} />
-    <meta property="og:site_name" content="FRL Volley-Ball Dompierre sur Helpe" />
+    <meta property="og:site_name" content="FRL - Volley Ball Dompierre sur Helpe" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="google-site-verification" content="5ImnB3kuCoSG5LMc7_PqISz09_D3XsYKzDRHv4BIJjQ" />
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
@@ -66,12 +65,12 @@ const ld = {
     <NotifButton />
     <Lightbox />
 
-    <div id="consent" class="fixed inset-x-0 bottom-0 z-[60] hidden border-t bg-white p-4 shadow-2xl">
-      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 text-sm">
-        <p class="flex-1">🍪 Ce site utilise Google Analytics pour mesurer l'audience (données pseudonymisées, usage statistique uniquement). <a href={u("/mentions-legales.html")} class="text-club underline">En savoir plus</a></p>
-        <div class="flex gap-2">
-          <button onclick="setConsent('accepted')" class="rounded-full bg-club px-4 py-2 font-semibold text-white hover:bg-club-dark">Accepter</button>
-          <button onclick="setConsent('refused')" class="rounded-full border px-4 py-2 hover:bg-slate-100">Refuser</button>
+    <div id="consent" class="fixed inset-x-0 bottom-0 z-[60] hidden border-t border-slate-200 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 text-xs leading-snug">
+        <p class="flex-1">🍪 Mesure d'audience via Umami (sans cookie) et Google Analytics (avec votre accord). <a href={u("/mentions-legales.html")} class="text-club underline">Mentions légales</a></p>
+        <div class="flex shrink-0 gap-1.5">
+          <button onclick="setConsent('accepted')" class="rounded-full bg-club px-3 py-1.5 font-semibold text-white hover:bg-club-dark">Accepter</button>
+          <button onclick="setConsent('refused')" class="rounded-full border px-3 py-1.5 hover:bg-slate-100">Refuser</button>
         </div>
       </div>
     </div>

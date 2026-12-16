@@ -1,43 +1,75 @@
 ---
+import { u } from "../lib/url";
 import Layout from "../layouts/Layout.astro";
-import AdminGate from "../components/AdminGate.astro";
-import { checkSheets } from "../lib/check";
 
-// Au moment de la construction : les erreurs apparaissent dans les « Annotations » de GitHub Actions
-// (la page elle-même, réservée aux administrateurs, charge ses données depuis le Worker)
-const errors = (await checkSheets()).filter(i => i.level === "erreur");
-for (const i of errors.slice(0, 10)) console.log(`::warning title=Google Sheet::${i.tab} ligne ${i.row} – ${i.problem}`);
+const cats = [
+  ["Baby Volley", "2018 – 2019", "8 – 9 ans"],
+  ["Poussins", "2016 – 2017", "10 – 11 ans"],
+  ["Benjamins / Benjamines", "2014 – 2015", "12 – 13 ans"],
+  ["Minimes", "2012 – 2013", "14 – 15 ans"],
+  ["Cadets / Cadettes", "2010 – 2011", "16 – 17 ans"],
+  ["Juniors", "2008 – 2009", "18 – 19 ans"],
+  ["Adultes", "2007 et avant", "20 ans et plus"],
+];
+const horaires = [
+  ["Mardi", ["Minimes, Cadets & Juniors Garçons : 18h30 – 20h", "Seniors hommes C & D et Juniors : 20h – 22h"]],
+  ["Mercredi", ["Poussins & Benjamins mixtes : 17h15 – 18h30", "Baby Volley : 17h30 – 18h30", "Seniors Féminines A (et Juniors sur convocation de la coach) : 18h45 – 20h30"]],
+  ["Jeudi", ["Minimes, Cadettes & Juniors Filles : 18h30 – 20h", "Seniors hommes A & B : 20h – 22h30"]],
+  ["Vendredi", ["Seniors Féminines B : 19h30 – 21h"]],
+  ["Samedi", ["Tournois jeunes – après-midi"]],
+  ["Dimanche", ["Salle ouverte de 9h à 15h uniquement les jours de match à domicile"]],
+];
+const liens = [["Facebook", "https://www.facebook.com/vbdompierre", "facebook_logo.png"], ["Instagram", "https://www.instagram.com/frlvolleyball/", "instagram.svg"], ["YouTube", "https://www.youtube.com/@VolleyBallDompierresurHelpe", "youtube_logo.png"], ["Linktree", "https://linktr.ee/frlvolleyballdompierresurhelpe", "linktree.jpeg"], ["AssoConnect", "https://foyer-rural-laique-volley-dompierre.assoconnect.com/contacts/login?redirect=%2Forganization%2F799335%2Fhome", "assoconnectlogo.webp"]];
+const essai = "mailto:contact@volleyballdompierre.fr?subject=" + encodeURIComponent("Demande de séance d'essai") + "&body=" + encodeURIComponent("Bonjour,\n\nJe souhaite participer à une séance d'essai gratuite.\n\nNom et prénom :\nDate de naissance :\nTéléphone :\n\nMerci !");
+const card = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100";
 ---
-<Layout title="Contrôle du Sheet" noindex description="Outil interne : vérification des données du Google Sheet.">
-  <main id="main" class="mx-auto max-w-4xl px-4 py-10">
-    <h1 class="text-3xl font-extrabold tracking-tight">Contrôle du Google Sheet</h1>
-    <AdminGate>
-      <p class="text-sm text-slate-500">Vérification en direct des données du Sheet. Les numéros de ligne sont ceux du tableur.</p>
-      <div id="report" class="mt-6"></div>
-    </AdminGate>
+<Layout title="Contact & Horaires" description="Horaires d'entraînement, adresse, contact et catégories du club de volley de Dompierre-sur-Helpe.">
+  <main id="main" class="mx-auto max-w-6xl px-4 py-12">
+    <h1 class="text-center text-4xl font-extrabold tracking-tight">Contact & Horaires</h1>
+    <div class="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
+      <section>
+        <h2 class="mb-4 text-xl font-bold text-club">Horaires d'entraînement</h2>
+        <div class="space-y-3">
+          {horaires.map(([j, l]) => <div class="rounded-2xl border-l-4 border-club bg-white p-4 shadow-sm"><strong>{j}</strong>{(l as string[]).map(x => <p class="text-sm text-slate-600">{x}</p>)}</div>)}
+        </div>
+      </section>
+
+      <div class="space-y-8 lg:col-span-2">
+        <section class={card}>
+          <h2 class="mb-3 text-xl font-bold text-club">Nous contacter</h2>
+          <ul class="space-y-2">
+            <li><strong>Adresse :</strong> Salle polyvalente, Rue d'en Haut, 59440 Dompierre-sur-Helpe</li>
+            <li><strong>Email :</strong> <a class="text-club underline" href="mailto:contact@volleyballdompierre.fr">contact@volleyballdompierre.fr</a></li>
+            <li><strong>Responsables :</strong> <a class="text-club underline" href="https://www.facebook.com/vbdompierre" target="_blank" rel="noopener">Contactez-nous sur Messenger</a></li>
+          </ul>
+        </section>
+        <section class={card}>
+          <h2 class="mb-3 text-xl font-bold text-club">Adhésions</h2>
+          <p>Adultes <strong>50 €</strong> · Jeunes <strong>40 €</strong> · Licence incluse · 3 séances d'essai gratuites · Pass'Sport accepté</p>
+          <a href={essai} class="mt-4 inline-block rounded-full bg-club px-5 py-2.5 font-semibold text-white transition hover:bg-club-dark">✉️ Demander une séance d'essai gratuite</a>
+          <a href={u("/rejoindre.html")} class="mt-4 ml-3 inline-block font-semibold text-club hover:underline">Questions fréquentes →</a>
+        </section>
+        <section class={card + " overflow-x-auto"}>
+          <h2 class="mb-3 text-xl font-bold text-club">Catégories UFOLEP <span class="text-sm font-normal text-slate-500">(saison 2026-2027)</span></h2>
+          <table class="w-full text-center text-sm"><thead class="bg-club-light text-club"><tr><th class="p-2">Catégorie</th><th class="p-2">Années de naissance</th><th class="p-2">Âge approximatif</th></tr></thead>
+            <tbody>{cats.map(c => <tr class="border-t"><td class="p-2 font-semibold">{c[0]}</td><td class="p-2">{c[1]}</td><td class="p-2">{c[2]}</td></tr>)}</tbody></table>
+        </section>
+      </div>
+    </div>
+
+    <section class={card + " mt-14 text-center"}>
+      <h2 class="mb-6 text-xl font-bold text-club">Liens utiles</h2>
+      <div class="flex flex-wrap items-center justify-center gap-6">
+        {liens.map(([n, link, i]) => <a href={link} target="_blank" rel="noopener" aria-label={n} class="flex h-20 min-w-20 items-center justify-center rounded-2xl bg-[#fff] p-3 shadow-sm ring-1 ring-slate-200 transition hover:scale-105"><img src={u(`/images/${i}`)} alt={n} class="max-h-14 w-auto rounded-lg" /></a>)}
+      </div>
+    </section>
+
+    <section class="mt-14">
+      <h2 class="mb-4 text-xl font-bold text-club">Notre salle</h2>
+      <div class="aspect-video overflow-hidden rounded-2xl shadow-lg">
+        <iframe title="Localisation de la salle polyvalente" class="h-full w-full border-0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1808.0696019144234!2d3.8605928292361607!3d50.1424963357116!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c265257b86b69d%3A0x55fbb2ac158d56f4!2sFRL%20-%20Club%20de%20volley-ball%20Dompierre%20sur%20Helpe!5e0!3m2!1sfr!2sfr!4v1762440729609!5m2!1sfr!2sfr"></iframe>
+      </div>
+    </section>
   </main>
 </Layout>
-<script>
-  import { api, gate } from "../lib/admin";
-  gate(async () => {
-    const box = document.getElementById("report")!; box.textContent = "Analyse en cours…";
-    const { issues } = await api("/admin/controle");
-    box.textContent = "";
-    if (!issues.length) { box.className = "mt-6 rounded-2xl bg-club-light p-6 font-semibold text-club"; box.textContent = "✅ Aucune anomalie : toutes les données sont correctes."; return; }
-    const table = document.createElement("table"); table.className = "w-full text-left text-sm";
-    table.innerHTML = '<thead class="bg-club text-white"><tr><th class="p-3">Onglet</th><th class="p-3">Ligne</th><th class="p-3">Anomalie</th></tr></thead>';
-    const body = document.createElement("tbody");
-    for (const i of issues) {
-      const tr = document.createElement("tr"); tr.className = "border-t";
-      const a = document.createElement("td"); a.className = "p-3 font-semibold"; a.textContent = i.tab;
-      const b = document.createElement("td"); b.className = "p-3"; b.textContent = i.row;
-      const c = document.createElement("td"); c.className = "p-3";
-      const tag = document.createElement("span"); tag.className = "mr-2 rounded-full px-2 py-0.5 text-xs font-bold " + (i.level === "erreur" ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-600"); tag.textContent = i.level;
-      c.append(tag, i.problem); tr.append(a, b, c); body.append(tr);
-    }
-    table.append(body);
-    const wrap = document.createElement("div"); wrap.className = "overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-slate-100"; wrap.append(table); box.append(wrap);
-    const n = issues.filter((i: any) => i.level === "erreur").length;
-    const p = document.createElement("p"); p.className = "mt-4 text-sm text-slate-500"; p.textContent = `${n} erreur(s) · ${issues.length - n} information(s)`; box.append(p);
-  });
-</script>

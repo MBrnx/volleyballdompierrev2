@@ -9,20 +9,26 @@ const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
   <main id="main" class="mx-auto max-w-5xl px-4 py-10">
     <h1 class="text-3xl font-extrabold tracking-tight">Affiche des matchs du week-end</h1>
     <AdminGate>
-      <p class="text-slate-500">Choisissez le week-end et les jours, téléchargez l'image puis publiez-la sur Facebook avec le texte proposé. Données : onglet « matchs_avenir ».</p>
+      <p class="text-slate-500">Choisissez le week-end et les jours, téléchargez l'image puis publiez-la sur Facebook ou Instagram avec le texte proposé. Données : onglet « matchs_avenir ».</p>
       <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div>
           <div class="flex flex-wrap items-end gap-4">
             <label class="text-sm font-semibold">Week-end<br /><select id="we" class={field}></select></label>
             <label class="text-sm font-semibold">Format<br />
-              <select id="fmt" class={field}><option value="1350">Portrait 1080×1350</option><option value="1080">Carré 1080×1080</option></select></label>
+              <select id="fmt" class={field}>
+                <option value="1350">Facebook / Post 1080×1350 (4:5)</option>
+                <option value="1920">Story Instagram 1080×1920</option>
+                <option value="1080">Carré 1080×1080</option>
+              </select>
+            </label>
           </div>
           <div id="days" class="mt-4 flex flex-wrap gap-4 text-sm font-semibold"></div>
+          <p id="err" class="mt-4 hidden rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700"></p>
           <canvas id="cv" class="mt-5 w-full max-w-md rounded-2xl shadow-lg"></canvas>
           <button id="dl" class="mt-4 rounded-full bg-club px-6 py-3 font-semibold text-white hover:bg-club-dark">⬇ Télécharger l'image</button>
         </div>
         <div>
-          <p class="text-sm font-semibold">Texte du post Facebook (modifiable)</p>
+          <p class="text-sm font-semibold">Texte du post (modifiable)</p>
           <textarea id="txt" rows="16" class={field + " mt-2 w-full"}></textarea>
           <button id="cp" class="mt-3 rounded-full border border-club px-5 py-2 font-semibold text-club hover:bg-club hover:text-white">📋 Copier le texte</button>
           <p id="msg" class="mt-2 min-h-5 text-sm font-semibold text-club"></p>
@@ -30,11 +36,11 @@ const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
       </div>
     </AdminGate>
   </main>
-  <div id="cfg" hidden data-live={JSON.stringify(LIVE_TEAMS)} data-bg={JSON.stringify([u("/images/affiche-fond.webp"), u("/images/femmes_senior.webp")])} data-logo={JSON.stringify([u("/images/logo-blanc.png"), u("/images/LogoDompierre.png")])}></div>
+  <div id="cfg" hidden data-live={JSON.stringify(LIVE_TEAMS)} data-bg={JSON.stringify([u("/images/affiche-fond.webp"), u("/images/femmes_senior.webp")])} data-logo={JSON.stringify([u("/images/Logo_Blanc_V1_25-11-26.svg"), u("/images/Logo_Blanc_V1_25-11-26.png"), u("/images/LogoDompierre.png")])}></div>
 </Layout>
 <script>
   import { api, gate } from "../lib/admin";
-  import { drawAffiche, caption, sortMatches, saturdayOf, toDate, isoOf, longDay, dateLabel, cap, type M } from "../lib/affiche";
+  import { drawAffiche, caption, sortMatches, saturdayOf, homeConflict, toDate, isoOf, longDay, cap, type M } from "../lib/affiche";
 
   const $ = (id: string) => document.getElementById(id) as any;
   const cfg = $("cfg").dataset;
@@ -60,8 +66,22 @@ const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
   }
   async function draw() {
     const list = selected(), H = Number($("fmt").value), cv = $("cv") as HTMLCanvasElement;
+    const conflict = homeConflict(list);
+    const errEl = $("err"), dlBtn = $("dl");
+    if (conflict) {
+      errEl.textContent = "⚠️ " + conflict + " Corrigez l'horaire dans le Google Sheet avant de générer l'affiche.";
+      errEl.classList.remove("hidden");
+      cv.classList.add("hidden");
+      dlBtn.classList.add("hidden");
+      $("txt").value = "";
+      return;
+    }
+    errEl.classList.add("hidden");
+    cv.classList.remove("hidden");
+    dlBtn.classList.remove("hidden");
+
     cv.width = 1080; cv.height = H;
-    await document.fonts.load('800 40px "Inter Variable"').catch(() => {});
+    await document.fonts.load('800 40px "Archivo"').catch(() => {});
     if (!imgs) imgs = { bg: await loadImg(JSON.parse(cfg.bg || "[]")), logo: await loadImg(JSON.parse(cfg.logo || "[]")) };
     const showLive = LIVE.some((l: any) => l.actif && list.some(m => m.equipe.toLowerCase() === l.team.toLowerCase()));
     drawAffiche(cv.getContext("2d"), 1080, H, list, imgs, showLive);

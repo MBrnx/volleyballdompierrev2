@@ -1,0 +1,68 @@
+---
+import Layout from "../layouts/Layout.astro";
+const card = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100";
+---
+<Layout title="Histoire & Palmarès" description="L'histoire du FRL - Volley Ball Dompierre sur Helpe depuis 1966 et son palmarès national UFOLEP.">
+  <main id="main" class="mx-auto max-w-4xl space-y-12 px-4 py-12">
+    <div class="text-center">
+      <h1 class="text-4xl font-extrabold tracking-tight">Histoire & Palmarès</h1>
+      <p class="mt-2 text-slate-500">60 ans de passion du volley à Dompierre-sur-Helpe (1966 – 2026)</p>
+    </div>
+
+    <section class={card}>
+      <h2 class="text-2xl font-bold text-club">Les origines du club</h2>
+      <p class="mt-3 leading-relaxed text-slate-600">
+        Le club est fondé le <strong>18 janvier 1966</strong> à Dompierre-sur-Helpe par <strong>Jean-Yves Lamarque</strong>, instituteur à l'école du village.
+        <strong>Michel dit « Pépé » Lambet</strong> et <strong>Marcel Hilbert</strong> en deviennent rapidement les piliers à ses côtés.
+      </p>
+      <p class="mt-3 leading-relaxed text-slate-600">
+        Section volley du Foyer Rural Laïque, affiliée à l'UFOLEP, le club fête ses <strong>60 ans en 2026</strong>. Il compte aujourd'hui plus de 100 licenciés,
+        du baby volley aux seniors, et six équipes adultes engagées de l'Avesnois à l'Excellence.
+      </p>
+    </section>
+
+    <section class={card}>
+      <h2 class="text-2xl font-bold text-club">Palmarès National Seniors</h2>
+      <p class="mt-1 text-sm text-slate-500">Coupe nationale / Critérium national UFOLEP</p>
+      <p class="mt-3 font-medium text-slate-700">
+        Depuis 1984, le club a disputé <strong>28 phases finales nationales</strong> : 6 titres de champion de France, 10 médailles d'argent, 7 médailles de bronze et 5 quatrièmes places.
+      </p>
+
+      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <div class="rounded-xl bg-slate-50 p-4">
+          <h3 class="text-lg font-bold text-club">Masculins — 18 phases finales</h3>
+          <ul class="mt-3 space-y-2 text-sm text-slate-700">
+            <li><strong>🥇 Champions de France :</strong> 1992, 1995, 2024 (division Honneur, à Feignies)</li>
+            <li><strong>🥈 Vice-champions de France :</strong> 1994, 2005, 2007, 2008, 2012, 2022 (Tarn), 2026 (Angoulême)</li>
+            <li><strong>🥉 3<sup>es</sup> :</strong> 2003, 2009, 2011, 2014, 2016</li>
+            <li><strong>4<sup>es</sup> :</strong> 2010, 2013, 2018</li>
+          </ul>
+        </div>
+        <div class="rounded-xl bg-slate-50 p-4">
+          <h3 class="text-lg font-bold text-club">Féminines — 10 phases finales</h3>
+          <ul class="mt-3 space-y-2 text-sm text-slate-700">
+            <li><strong>🥇 Championnes de France :</strong> 1985, 1987, 1997</li>
+            <li><strong>🥈 Vice-championnes de France :</strong> 1984, 2019 (Saint-Ay), 2025 (Saint-Doulchard)</li>
+            <li><strong>🥉 3<sup>es</sup> :</strong> 2022 (Tarn), 2023 (Bar-le-Duc)</li>
+            <li><strong>4<sup>es</sup> :</strong> 1988, 1998</li>
+          </ul>
+        </div>
+      </div>
+
+      <blockquote class="mt-6 rounded-xl border-l-4 border-gold bg-amber-50/60 p-4 text-sm text-slate-700 dark:bg-slate-100">
+        <strong>Anecdote :</strong> en 1992 à Tergnier, Stéphane décroche l'or à 16 ans. Vingt-sept ans plus tard, en 2019 à Saint-Ay, Chloé sa fille remporte l'argent au même âge.
+      </blockquote>
+      <p class="mt-3 text-xs text-slate-400">Palmarès 1984-2019 établi par Jean-Yves Lamarque, fondateur du club en 1966.</p>
+    </section>
+
+    <section class={card}>
+      <h2 class="text-2xl font-bold text-club">Nos jeunes à l'honneur</h2>
+      <ul class="mt-4 space-y-3 text-slate-700">
+        <li><strong>2024 :</strong> Maïleen, Julie, Tom, Rémi et Lucas sélectionnés pour les nationaux jeunes UFOLEP à Villefranche-de-Rouergue (2 finales et 2 petites finales).</li>
+        <li><strong>2025 :</strong> aux nationaux jeunes de Bourg-en-Bresse, Maïleen (cadettes), Rémi et Lucas (cadets) sont <strong>champions de France</strong> ; Julie et Syrine 4<sup>es</sup> en minimes filles ; Charly, Axel et Tom 6<sup>es</sup> en minimes garçons.</li>
+        <li><strong>2025 :</strong> nos benjamins Enzo, Lola, Sarah et Arthur <strong>champions du Nord</strong>.</li>
+        <li><strong>2026 :</strong> aux coupes nationales jeunes de Templeuve, nos jeunes sélectionnés contribuent à la victoire du Nord dans le <strong>Trophée Jean Fleurisson</strong>.</li>
+      </ul>
+    </section>
+  </main>
+</Layout>

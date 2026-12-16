@@ -1,9 +1,9 @@
 ---
-import { u, abs } from "../lib/url";
+import { u } from "../lib/url";
 import Layout from "../layouts/Layout.astro";
 import { SENIORS, JEUNES, BUREAU } from "../data/teams";
 ---
-<Layout title="Équipes & Bureau" description="Les équipes jeunes et seniors du club de volley de Dompierre-sur-Helpe et les membres du bureau.">
+<Layout title="Équipes & Bureau" description="Les équipes jeunes et seniors du FRL - Volley Ball Dompierre sur Helpe et les membres du bureau.">
   <main id="main" class="mx-auto max-w-6xl space-y-16 px-4 py-12">
     <h1 class="text-center text-4xl font-extrabold tracking-tight">Équipes & Bureau</h1>
 
@@ -30,10 +30,20 @@ import { SENIORS, JEUNES, BUREAU } from "../data/teams";
       <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {JEUNES.map(t => (
           <div class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100">
-            <img src={u(`/images/${t.img}`)} alt={t.title} loading="lazy" data-zoom class="aspect-[4/3] w-full cursor-zoom-in object-cover" />
+            <img
+              src={u(`/images/${t.img}`)}
+              alt={t.title}
+              loading="lazy"
+              data-zoom
+              class:list={["aspect-[4/3] w-full cursor-zoom-in", t.img.endsWith(".svg") ? "bg-slate-50 object-contain p-6" : "object-cover"]}
+            />
             <div class="p-4"><h3 class="font-bold">{t.title}</h3><p class="text-sm text-slate-500">{t.horaires}</p></div>
           </div>
         ))}
+      </div>
+      <div class="mt-6 rounded-2xl border-l-4 border-club bg-white p-5 text-sm text-slate-600 shadow-sm ring-1 ring-slate-100">
+        <p><strong class="text-slate-800">Créneaux Juniors :</strong> mardi 18h30 – 20h (avec les Minimes/Cadets), mardi 20h – 22h (avec les Seniors C/D), mercredi 18h45 – 20h30 (avec les Féminines A, sur convocation de la coach), jeudi 18h30 – 20h (avec les Minimes/Cadettes).</p>
+        <p class="mt-2"><strong class="text-slate-800">Matchs du dimanche :</strong> salle polyvalente ouverte de 9h à 15h uniquement les jours de match à domicile.</p>
       </div>
     </section>
 
