@@ -1,6 +1,7 @@
 ---
 import { u, abs } from "../../lib/url";
 import Layout from "../../layouts/Layout.astro";
+import { cleanTime } from "../../lib/text";
 import { SENIORS, CAL_TEAMS } from "../../data/teams";
 import { getSheet, getResults, parseDate, teamStats, teamForm } from "../../lib/sheets";
 
@@ -20,10 +21,10 @@ const calSlug = CAL_TEAMS.find(c => c[1] === t.team)?.[0];
 const coach = players[0]?.coach || "Non renseigné";
 const kpis = [["Matchs joués", s.played], ["Victoires", s.wins], ["Défaites", s.losses], ["% de victoire", `${s.rate}%`]];
 ---
-<Layout title={`${t.title} (${t.tag})`} description={`${t.title} du FRL Volley-Ball Dompierre sur Helpe : effectif, coach et statistiques.`} image={`/images/${t.img}`}>
+<Layout title={`${t.title} – équipe senior`} description={`${t.title} du FRL - Volley Ball Dompierre sur Helpe : effectif, coach et statistiques.`} image={`/images/${t.img}`}>
   <main id="main" class="mx-auto max-w-5xl px-4 py-12">
     <a href={u("/equipe.html")} class="text-sm font-semibold text-club hover:underline">← Toutes les équipes</a>
-    <h1 class="mt-3 text-4xl font-extrabold tracking-tight">{t.title} <span class="text-slate-400">({t.tag})</span></h1>
+    <h1 class="mt-3 text-4xl font-extrabold tracking-tight">{t.title} <span class="text-slate-400">· Seniors {t.tag.toLowerCase()}</span></h1>
 
     <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
       <img src={u(`/images/${t.img}`)} alt={`Photo de l'équipe ${t.title}`} data-zoom class="w-full cursor-zoom-in rounded-2xl object-cover shadow-lg" />
@@ -51,7 +52,7 @@ const kpis = [["Matchs joués", s.played], ["Victoires", s.wins], ["Défaites", 
       <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {prochains.map(m => (
           <article class="rounded-2xl border-l-4 border-club bg-white p-4 shadow-sm">
-            <p class="text-sm font-semibold capitalize text-club">{m.d!.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}{m.heure ? ` · ${m.heure}` : ""}</p>
+            <p class="text-sm font-semibold capitalize text-club">{m.d!.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}{m.heure ? ` · ${cleanTime(m.heure)}` : ""}</p>
             <p class="mt-1 font-bold">{m.equipe} <span class="font-normal text-slate-400">vs</span> {m.adversaire}</p>
             <p class="text-sm text-slate-500">{m.lieu}</p>
           </article>

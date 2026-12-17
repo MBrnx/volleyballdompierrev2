@@ -1,21 +1,21 @@
 ---
+import { u } from "../lib/url";
 import Layout from "../layouts/Layout.astro";
-const SPONSORS: { name: string; logo: string; url: string }[] = [];
+
+// PAGE MASQUÉE : non indexée, absente du menu, du pied de page et du plan du site.
+// À activer après accord des partenaires : ajouter les partenaires ci-dessous, puis retirer « noindex » et ajouter le lien (menu ou pied de page).
+const PARTENAIRES: { name: string; logo: string; url: string }[] = [
+  // { name: "Nom du partenaire", logo: "nom.webp", url: "https://exemple.fr" },
+];
 ---
-<Layout title="Nos partenaires" noindex description="Les partenaires et sponsors du FRL - Volley Ball Dompierre sur Helpe.">
-  <main id="main" class="mx-auto max-w-4xl px-4 py-12 text-center">
-    <h1 class="text-4xl font-extrabold tracking-tight">Nos partenaires</h1>
-    <p class="mt-4 text-slate-600">Un grand merci aux entreprises et artisans locaux qui soutiennent le club.</p>
-    {SPONSORS.length === 0 ? (
-      <p class="mt-10 rounded-2xl bg-white p-8 text-slate-500 shadow-sm ring-1 ring-slate-100">Page en cours de préparation.</p>
-    ) : (
-      <div class="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-3">
-        {SPONSORS.map(s => (
-          <a href={s.url} target="_blank" rel="noopener sponsored" class="flex items-center justify-center rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100 transition hover:scale-105">
-            <img src={`/images/sponsors/${s.logo}`} alt={s.name} loading="lazy" class="max-h-20 w-auto" />
-          </a>
-        ))}
-      </div>
-    )}
+<Layout title="Nos partenaires" noindex description="Les partenaires qui soutiennent le club de volley de Dompierre-sur-Helpe.">
+  <main id="main" class="mx-auto max-w-4xl px-4 py-12">
+    <h1 class="text-center text-4xl font-extrabold tracking-tight">Nos partenaires</h1>
+    <p class="mx-auto mt-4 max-w-2xl text-center text-lg text-slate-600">Ils soutiennent le club tout au long de la saison. Merci à eux !</p>
+    {PARTENAIRES.length === 0
+      ? <p class="mt-10 rounded-2xl bg-white p-8 text-center text-slate-500 shadow-sm ring-1 ring-slate-100">La liste de nos partenaires arrive bientôt.</p>
+      : <div class="mt-10 flex flex-wrap items-center justify-center gap-8">
+          {PARTENAIRES.map(p => <a href={p.url} target="_blank" rel="noopener sponsored"><img src={u(`/images/sponsors/${p.logo}`)} alt={p.name} loading="lazy" class="h-16 w-auto" /></a>)}
+        </div>}
   </main>
 </Layout>

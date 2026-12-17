@@ -1,7 +1,7 @@
 import { u } from "../lib/url";
 
 export const GET = () => new Response(JSON.stringify({
-  name: "FRL Volley-Ball Dompierre sur Helpe", short_name: "Volley Dompierre",
+  name: "FRL - Volley Ball Dompierre sur Helpe", short_name: "Volley Dompierre",
   description: "Matchs, résultats, live et actualités du club de volley de Dompierre-sur-Helpe.",
   lang: "fr", start_url: u("/"), scope: u("/"), display: "standalone",
   background_color: "#0b3d2a", theme_color: "#0b3d2a",

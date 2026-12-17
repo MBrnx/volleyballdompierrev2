@@ -29,7 +29,7 @@ export const GET: APIRoute = async ({ props }) => {
       `SUMMARY:${esc(`🏐 ${r.equipe} – ${r.adversaire}`)}`, `LOCATION:${esc(r.lieu || "")}`, "END:VEVENT"].join("\r\n")];
   });
 
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FRL Volley-Ball Dompierre//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FRL - Volley Ball Dompierre//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     `X-WR-CALNAME:${esc(`Volley Dompierre – ${label}`)}`, "X-WR-TIMEZONE:Europe/Paris",
     "REFRESH-INTERVAL;VALUE=DURATION:PT1H", "X-PUBLISHED-TTL:PT1H", ...events, "END:VCALENDAR"].join("\r\n");
 

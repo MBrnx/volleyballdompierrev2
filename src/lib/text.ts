@@ -4,6 +4,9 @@ export const esc = (v: unknown) => String(v ?? "").replace(/&/g, "&amp;").replac
 export const linkify = (t: string) =>
   esc(t).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, u => `<a href="${u}" target="_blank" rel="noopener noreferrer" class="text-club underline break-all">${u}</a>`);
 
+// « 10:30:00 » → « 10:30 » (on retire les secondes)
+export const cleanTime = (h?: string) => (h || "").trim().replace(/^(\d{1,2}[:hH]\d{2}):\d{2}$/, "$1");
+
 export const safeUrl = (u: string) => (/^(https?:\/\/|\/|images\/)/i.test(u.trim()) ? u.trim() : "");
 
 export function parseImages(field?: string) {

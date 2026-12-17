@@ -15,21 +15,7 @@ export const isHome = (m: M) => m.lieu.toLowerCase().includes("dompierre");
 export const isTournoi = (m: M) => /^tournoi/i.test(m.adversaire.trim()) || /^tournoi/i.test(m.equipe.trim());
 export const sortMatches = (l: M[]) => [...l].sort((a, b) => a.iso.localeCompare(b.iso) || minutes(a.heure) - minutes(b.heure));
 
-// Détecte deux matchs à domicile à la même heure (une seule salle disponible)
-export function homeConflict(list: M[]): string | null {
-  const seen = new Map<string, M>();
-  for (const m of list) {
-    if (!isHome(m) || isTournoi(m)) continue;
-    const t = fmtTime(m.heure);
-    if (!t) continue;
-    const key = `${m.iso}|${t}`;
-    const prev = seen.get(key);
-    if (prev) return `Erreur de planning le ${longDay(toDate(m.iso))} à ${t} : ${prev.equipe} et ${m.equipe} sont tous deux programmés à domicile (une seule salle disponible).`;
-    seen.set(key, m);
-  }
-  return null;
-}
-
+// Week-end = vendredi, samedi, dimanche, regroupés autour du samedi
 export function saturdayOf(d: Date): Date | null {
   const w = d.getDay(), off = w === 5 ? 1 : w === 6 ? 0 : w === 0 ? -1 : null;
   if (off === null) return null;
@@ -51,6 +37,7 @@ export function titles(days: string[]) {
 const evening = (l: M[]) => l.length > 0 && l.every(m => minutes(m.heure) >= 18 * 60);
 const dayTag = (l: M[]) => (l.every(isTournoi) ? " — TOURNOI JEUNES" : evening(l) ? " — EN SOIRÉE" : "");
 
+// Texte du post Facebook (modifiable ensuite à la main)
 export function caption(list: M[], live: Live[]): string {
   if (!list.length) return "";
   const days = [...new Set(list.map(m => m.iso))];
@@ -61,8 +48,7 @@ export function caption(list: M[], live: Live[]): string {
   if (days.length > 1) {
     for (const iso of days) {
       const l = list.filter(m => m.iso === iso);
-      const txt = l.map(m => isTournoi(m)
-        ? `tournoi ${m.lieu ? "à " + m.lieu : ""}`.trim() + (m.equipe && !/^tournoi/i.test(m.equipe) ? ` (${m.equipe})` : "")
+      const txt = l.map(m => isTournoi(m) ? `tournoi ${m.lieu ? "à " + m.lieu : ""}`.trim() + (m.equipe && !/^tournoi/i.test(m.equipe) ? ` (${m.equipe})` : "")
         : `${m.equipe} ${isHome(m) ? "reçoit" : "se déplace à"} ${m.adversaire}${fmtTime(m.heure) ? ", à " + fmtTime(m.heure) : ""}`).join(" ; ");
       out += `🏐 ${cap(dayName(toDate(iso)))}${evening(l) ? " soir" : ""} : ${txt}.\n`;
     }
@@ -72,8 +58,9 @@ export function caption(list: M[], live: Live[]): string {
   return out + `\n💪 Bons matchs à nos équipes !`;
 }
 
+// Dessin de l'affiche (1080 de large). imgs.bg = photo de fond (passée en noir et blanc), imgs.logo = logo en bas à droite.
 export function drawAffiche(c: any, W: number, H: number, list: M[], imgs: { bg?: any; logo?: any }, showLive: boolean) {
-  const F = (w: number, s: number) => `${w} ${s}px "Archivo", "Inter Variable", Arial, sans-serif`;
+  const F = (w: number, s: number) => `${w} ${s}px "Archivo Variable", Arial, sans-serif`;
   const GREEN = "#22a04e", GREY = "#7d7d7d";
   const spacedW = (t: string, w: number, s: number, sp: number) => { c.font = F(w, s); let x = 0; for (const ch of t) x += c.measureText(ch).width + sp; return x - sp; };
   const spaced = (t: string, x: number, y: number, w: number, s: number, sp: number, right = false) => {
@@ -82,6 +69,7 @@ export function drawAffiche(c: any, W: number, H: number, list: M[], imgs: { bg?
   };
   const fitSize = (t: string, maxW: number, w: number, s: number, min: number) => { while (s > min) { c.font = F(w, s); if (c.measureText(t).width <= maxW) break; s -= 1; } return s; };
 
+  // Fond : photo en noir et blanc assombrie
   c.fillStyle = "#101010"; c.fillRect(0, 0, W, H);
   if (imgs.bg) {
     const r = Math.max(W / imgs.bg.width, H / imgs.bg.height), w = imgs.bg.width * r, h = imgs.bg.height * r;
@@ -99,7 +87,8 @@ export function drawAffiche(c: any, W: number, H: number, list: M[], imgs: { bg?
   c.fillStyle = "#fff"; c.textAlign = "left"; c.font = F(900, fitSize(t.title, 984, 900, 58, 30)); c.fillText(t.title, 48, 205);
   if (days.length) { const lab = dateLabel(days); c.font = F(700, fitSize(lab, 984, 700, 23, 14)); c.fillText(lab, 48, 244); }
 
-  const ROW = 88, GAP = 12, DAY = 54, DGAP = 14, top0 = 350, avail = H - 200 - top0;
+  // Mise en page : on mesure d'abord, puis on réduit tout si le contenu dépasse
+  const story = H > 1500, ROW = 88, GAP = story ? 40 : 12, DAY = 54, DGAP = story ? 50 : 14, top0 = story ? 420 : 350, avail = H - 200 - top0;
   const need = days.reduce((s, iso, i) => s + DAY + list.filter(m => m.iso === iso).length * (ROW + GAP) + (i ? DGAP : 0), 0);
   const f = Math.min(1, avail / Math.max(need, 1));
   c.save(); c.translate(W * (1 - f) / 2, top0); c.scale(f, f);
@@ -113,15 +102,18 @@ export function drawAffiche(c: any, W: number, H: number, list: M[], imgs: { bg?
     c.fillStyle = "rgba(255,255,255,0.28)"; c.fillRect(60 + spacedW(label, 800, 15, 3.2) + 16, y + 19, 1020 - (60 + spacedW(label, 800, 15, 3.2) + 16), 2);
     y += DAY;
     for (const m of dl) {
-      const home = isHome(m), tour = isTournoi(m), time = tour ? "" : fmtTime(m.heure);
+      const home = isHome(m), tour = isTournoi(m), time = fmtTime(m.heure);
       c.fillStyle = "rgba(22,22,22,0.82)"; c.fillRect(48, y, 984, ROW);
       c.fillStyle = home ? GREEN : GREY; c.fillRect(48, y, 4, ROW);
+      // pastille domicile / extérieur
       if (home) { c.fillStyle = GREEN; c.fillRect(73, y + 20, 144, 48); } else { c.strokeStyle = "#fff"; c.lineWidth = 2; c.strokeRect(74, y + 21, 142, 46); }
       c.fillStyle = "#fff"; const bt = home ? "DOMICILE" : "EXTÉRIEUR"; spaced(bt, 145 - spacedW(bt, 800, 19, 2) / 2, y + 50, 800, 19, 2);
+      // ligne du haut
       const topTxt = (tour ? (m.matchs || [m.lieu, m.equipe].filter(Boolean).join(" — ")) : (m.matchs || m.equipe)).toUpperCase();
       c.fillStyle = "rgba(255,255,255,0.82)";
       let ts = 15; while (ts > 10 && spacedW(topTxt, 700, ts, 2.2) > (time ? 640 : 740)) ts -= 1;
       spaced(topTxt, 239, y + 32, 700, ts, 2.2);
+      // ligne principale : « Dompierre contre X » / « Dompierre à X » / « Tournoi à X »
       const segs: [string, string][] = tour ? (m.lieu ? [["Tournoi ", "#fff"], ["à", GREEN], [" " + m.lieu, "#fff"]] : [["Tournoi", "#fff"]])
         : [["Dompierre ", "#fff"], [home ? "contre" : "à", GREEN], [" " + m.adversaire, "#fff"]];
       const full = segs.map(s => s[0]).join(""), maxW = time ? 640 : 740;
@@ -133,7 +125,21 @@ export function drawAffiche(c: any, W: number, H: number, list: M[], imgs: { bg?
   });
   c.restore();
 
+  // Pied de page
   c.fillStyle = "rgba(255,255,255,0.28)"; c.fillRect(48, H - 178, 984, 2);
   if (showLive) { c.fillStyle = "#fff"; c.textAlign = "left"; c.font = F(800, 21); c.fillText("Chaînes YouTube de nos équipes — liens dans le post.", 48, H - 92); }
   if (imgs.logo) { const lw = 110, lh = lw * imgs.logo.height / imgs.logo.width; c.drawImage(imgs.logo, 1032 - lw, H - 60 - lh, lw, lh); }
+}
+
+// Règles du bureau : une seule salle (deux matchs à domicile ne peuvent pas avoir la même heure) ; « 10h » est inhabituel
+export function conflicts(list: M[]) {
+  const errors: string[] = [], warnings: string[] = [], seen = new Map<string, M>();
+  for (const m of list) {
+    const t = fmtTime(m.heure);
+    if (t === "10H") warnings.push(`${m.equipe} – ${m.adversaire} : horaire « 10h » inhabituel (10h30 ?)`);
+    if (!t || isTournoi(m) || !isHome(m)) continue;
+    const k = m.iso + "|" + t, o = seen.get(k);
+    if (o) errors.push(`${cap(longDay(toDate(m.iso)))} à ${t} : ${o.equipe} et ${m.equipe} jouent à domicile en même temps (une seule salle)`); else seen.set(k, m);
+  }
+  return { errors, warnings };
 }

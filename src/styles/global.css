@@ -1,28 +1,21 @@
 @import "tailwindcss";
 
+/* Mode sombre piloté par la classe .dark sur <html> */
 @custom-variant dark (&:where(.dark, .dark *));
-
-@font-face {
-  font-family: "Archivo";
-  src: url("../assets/fonts/Archivo-Variable.ttf") format("truetype");
-  font-weight: 100 900;
-  font-stretch: 62.5% 125%;
-  font-display: swap;
-}
 
 @theme {
   --color-club: #198754;
   --color-club-dark: #0b3d2a;
   --color-club-light: #e9f5ef;
   --color-gold: #fbbf24;
+  --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Archivo", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
-html { scroll-behavior: smooth; overflow-x: clip; }
+html { scroll-behavior: smooth; }
 body { @apply bg-slate-50 text-slate-800 antialiased; }
-h1, h2, h3 { font-family: var(--font-display); }
 
+/* ---- Mode sombre : on inverse l'échelle de gris, tout le site suit sans toucher aux pages ---- */
 html.dark {
   color-scheme: dark;
   --color-slate-50: #07120d;  --color-slate-100: #13261d; --color-slate-200: #1f3a2d;
@@ -40,10 +33,18 @@ html.dark {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 
+/* Filet de sécurité : aucune page ne doit pouvoir glisser horizontalement */
+html { overflow-x: clip; }
+
+/* Bandeau « en direct » : texte défilant quand il est trop long */
 .vbd-marquee { display: inline-block; padding-left: 100%; animation: vbd-marquee 18s linear infinite; }
 @keyframes vbd-marquee { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) { .vbd-marquee { animation: none !important; padding-left: 0; white-space: normal; } }
 
+/* Lecteur live : plein écran natif ou « plein écran CSS » (iPhone) */
 #box.is-fs { position: fixed; inset: 0; z-index: 100; width: 100vw; height: 100dvh; border-radius: 0; }
 #box.is-fs, #box:fullscreen, #box:-webkit-full-screen { aspect-ratio: auto !important; border-radius: 0 !important; }
 #box:fullscreen, #box:-webkit-full-screen { width: 100vw; height: 100vh; }
+
+/* Titres en Archivo (police des affiches du club) */
+h1, h2, h3, h4 { font-family: var(--font-display); }

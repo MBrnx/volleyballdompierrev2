@@ -4,14 +4,14 @@ import Layout from "../layouts/Layout.astro";
 const now = new Date();
 const saison = now.getMonth() >= 7 ? now.getFullYear() + 1 : now.getFullYear(); // saison = année de fin, changement au 1er août
 const pivot = saison - 18;
-const cats = [["Baby Volley", `${pivot + 9} et après`, "9 ans et moins"], ["Poussins", `${pivot + 7} – ${pivot + 8}`, "10 – 11 ans"], ["Benjamins", `${pivot + 5} – ${pivot + 6}`, "12 – 13 ans"], ["Minimes", `${pivot + 3} – ${pivot + 4}`, "14 – 15 ans"], ["Cadets / Cadettes", `${pivot + 1} – ${pivot + 2}`, "16 – 17 ans"], ["Juniors", `${pivot - 1} – ${pivot}`, "18 – 19 ans"]];
+const cats = [["Baby Volley", `${pivot + 9} – ${pivot + 10}`, "8 – 9 ans"], ["Poussins", `${pivot + 7} – ${pivot + 8}`, "10 – 11 ans"], ["Benjamins", `${pivot + 5} – ${pivot + 6}`, "12 – 13 ans"], ["Minimes", `${pivot + 3} – ${pivot + 4}`, "14 – 15 ans"], ["Cadets / Cadettes", `${pivot + 1} – ${pivot + 2}`, "16 – 17 ans"], ["Juniors", `${pivot - 1} – ${pivot}`, "18 – 19 ans"], ["Adultes", `${pivot - 2} et avant`, "20 ans et plus"]];
 const horaires = [
-  ["Mardi", ["Minimes & Cadets Garçons : 18h30 – 20h", "Séniors hommes C et D : 20h – 22h"]],
-  ["Mercredi", ["Poussins, Benjamins mixtes : 17h – 18h30", "Baby Volley : 17h30 – 18h30", "Séniors Féminines A : 18h30 – 20h"]],
-  ["Jeudi", ["Minimes & Cadettes Filles : 18h30 – 20h", "Séniors hommes A et B : 20h – 22h"]],
-  ["Vendredi", ["Séniors Féminines B : 19h30 – 21h"]],
+  ["Mardi", ["Minimes, Cadets & Juniors : 18h30 – 20h", "Seniors hommes C et D + Juniors : 20h – 22h"]],
+  ["Mercredi", ["Poussins, Benjamins mixtes : 17h15 – 18h30", "Baby Volley : 17h30 – 18h30", "Féminine A (+ Juniors sur convocation de la coach) : 18h45 – 20h30"]],
+  ["Jeudi", ["Minimes, Cadettes & Juniors : 18h30 – 20h", "Seniors hommes A et B : 20h – 22h30"]],
+  ["Vendredi", ["Féminine B : 19h30 – 21h"]],
   ["Samedi", ["Tournois jeunes – après-midi"]],
-  ["Dimanche", ["Matchs séniors – matin"]],
+  ["Dimanche", ["Matchs seniors – salle ouverte de 9h à 15h, uniquement les jours de match à domicile"]],
 ];
 const liens = [["Facebook", "https://www.facebook.com/vbdompierre", "facebook_logo.png"], ["Instagram", "https://www.instagram.com/frlvolleyball/", "instagram.svg"], ["YouTube", "https://www.youtube.com/@VolleyBallDompierresurHelpe", "youtube_logo.png"], ["Linktree", "https://linktr.ee/frlvolleyballdompierresurhelpe", "linktree.jpeg"], ["AssoConnect", "https://foyer-rural-laique-volley-dompierre.assoconnect.com/contacts/login?redirect=%2Forganization%2F799335%2Fhome", "assoconnectlogo.webp"]];
 const essai = "mailto:contact@volleyballdompierre.fr?subject=" + encodeURIComponent("Demande de séance d'essai") + "&body=" + encodeURIComponent("Bonjour,\n\nJe souhaite participer à une séance d'essai gratuite.\n\nNom et prénom :\nDate de naissance :\nTéléphone :\n\nMerci !");
@@ -32,7 +32,7 @@ const card = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100";
         <section class={card}>
           <h2 class="mb-3 text-xl font-bold text-club">Nous contacter</h2>
           <ul class="space-y-2">
-            <li><strong>Adresse :</strong> Salle François Rivart, Rue d'en Haut, 59440 Dompierre-sur-Helpe</li>
+            <li><strong>Adresse :</strong> Salle polyvalente, rue d'en Haut, 59440 Dompierre-sur-Helpe</li>
             <li><strong>Email :</strong> <a class="text-club underline" href="mailto:contact@volleyballdompierre.fr">contact@volleyballdompierre.fr</a></li>
             <li><strong>Responsables :</strong> <a class="text-club underline" href="https://www.facebook.com/vbdompierre" target="_blank" rel="noopener">Contactez-nous sur Messenger</a></li>
           </ul>
@@ -61,7 +61,7 @@ const card = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100";
     <section class="mt-14">
       <h2 class="mb-4 text-xl font-bold text-club">Notre salle</h2>
       <div class="aspect-video overflow-hidden rounded-2xl shadow-lg">
-        <iframe title="Localisation de la salle François Rivart" class="h-full w-full border-0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
+        <iframe title="Localisation de la salle polyvalente" class="h-full w-full border-0" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
           src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1808.0696019144234!2d3.8605928292361607!3d50.1424963357116!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c265257b86b69d%3A0x55fbb2ac158d56f4!2sFRL%20-%20Club%20de%20volley-ball%20Dompierre%20sur%20Helpe!5e0!3m2!1sfr!2sfr!4v1762440729609!5m2!1sfr!2sfr"></iframe>
       </div>
     </section>

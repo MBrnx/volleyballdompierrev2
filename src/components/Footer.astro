@@ -1,20 +1,21 @@
 ---
-import { u } from "../lib/url";
+import { u, abs } from "../lib/url";
 const year = new Date().getFullYear();
 ---
-<footer class="mt-24 bg-club-dark text-white/90">
+<footer class="mt-24 bg-club-dark text-white/80">
   <div class="mx-auto max-w-6xl px-4 py-10 text-center text-sm">
-    <p class="leading-relaxed">
+    <p>
       © {year} FRL - Volley Ball Dompierre sur Helpe ·
       <a href={u("/mentions-legales.html")} class="underline hover:text-white">Mentions légales</a> ·
+      <a href={u("/histoire.html")} class="underline hover:text-white">Notre histoire</a> ·
       <a href={u("/rejoindre.html")} class="underline hover:text-white">Rejoindre le club</a> ·
       <a href={u("/archives.html")} class="underline hover:text-white">Archives</a> ·
-      {/* Partenaires (masqué jusqu'à réception des logos) : <a href={u("/partenaires.html")} class="underline hover:text-white">Partenaires</a> · */}
+      {/* Galerie désactivée : <a href={u("/galerie.html")} class="underline hover:text-white">Galerie</a> · */}
       <button onclick="resetConsent()" class="underline hover:text-white">Gérer mes cookies</button> ·
-      <a href={u("/admin.html")} class="text-white/75 underline hover:text-white">Espace admin</a>
+      <a href={u("/admin.html")} class="text-white/45 hover:text-white">Espace admin</a>
     </p>
-    <p class="mx-auto mt-3 max-w-3xl text-xs text-white/75">
-      FRL - Volley Ball Dompierre sur Helpe est une section sportive du Foyer Rural De Jeunes Et D'Éducation Populaire Laïque Avec
+    <p class="mx-auto mt-3 max-w-3xl text-xs text-white/60">
+      VolleyBall Dompierre est une section sportive du Foyer Rural De Jeunes Et D'Éducation Populaire Laïque Avec
       Associations Sportives (association loi 1901 — RNA : W591000959).
     </p>
   </div>

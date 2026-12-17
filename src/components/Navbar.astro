@@ -1,17 +1,17 @@
 ---
-import { u } from "../lib/url";
+import { u, abs } from "../lib/url";
 const path = Astro.url.pathname.replace(u(""), "") || "/";
+// Galerie (désactivée pour l'instant) : ajouter ["Galerie", "/galerie.html"] dans la liste quand elle existera
 const links = [
-  ["Accueil", "/"], ["Équipes", "/equipe.html"], ["Histoire", "/histoire.html"],
-  ["Actualités", "/actu.html"], ["Live", "/live.html"], ["Calendriers", "/evenements.html"], ["Contact", "/contact.html"],
+  ["Accueil", "/"], ["Équipes", "/equipe.html"], ["Actualités", "/actu.html"], ["Histoire", "/histoire.html"],
+  ["Live", "/live.html"], ["Calendriers", "/evenements.html"], ["Contact", "/contact.html"],
 ];
 const active = (h: string) => h === "/" ? path === "/" || path === "/index.html" : path.startsWith(h.replace(".html", ""));
 ---
 <header class="sticky top-0 z-50 border-b border-white/10 bg-club-dark text-white lg:bg-club-dark/90 lg:backdrop-blur-lg">
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
     <a href={u("/")} class="flex items-center gap-3 font-bold tracking-tight">
-      <img src={u("/images/Logo_Blanc_V1_25-11-26.svg")} alt="Logo FRL - Volley Ball Dompierre sur Helpe" class="h-10 w-10 rounded-lg object-contain" />
-      <span class="hidden text-sm xl:block">FRL - Volley Ball Dompierre sur Helpe</span>
+      <img src={u("/images/LogoDompierre.png")} alt="Logo du club" class="h-10 w-10 rounded-lg object-contain" />
     </a>
     <nav class="hidden gap-1 lg:flex">
       {links.map(([label, href]) => (
@@ -42,10 +42,13 @@ const active = (h: string) => h === "/" ? path === "/" || path === "/index.html"
     const open = menu.classList.toggle("hidden") === false;
     btn.setAttribute("aria-expanded", String(open));
   });
+
   document.getElementById("theme")!.addEventListener("click", () => {
     const dark = document.documentElement.classList.toggle("dark");
     try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch {}
   });
+
+  // Installation (Android/PC : invite native ; iPhone : mode d'emploi)
   let deferred: any = null;
   const btns = [...document.querySelectorAll<HTMLElement>("[data-install]")];
   const standalone = matchMedia("(display-mode: standalone)").matches || (navigator as any).standalone;
