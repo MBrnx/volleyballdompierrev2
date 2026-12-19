@@ -32,7 +32,7 @@ const derniers = (await getResults()).map(r => ({ ...r, d: parseDate(r.date) }))
 
 const years = new Date().getFullYear() - 1966;
 const stats = [["100+", "Adhérents"], ["6", "Équipes seniors", "4 masculines · 2 féminines"], [String(years), "Années d'existence"]];
-const photos = [["femmes_senior.webp", "Féminine A"], ["hommes_seniorA.webp", "Masculine A"], ["cadets.webp", "Cadets"], ["minimes.webp", "Minimes"]];
+const photos = [["hommes_seniorA.webp", "Senior A"], ["femmes_senior.webp", "Senior Féminines A"], ["cadets.webp", "Cadets-Juniors"], ["minimes.webp", "Minimes Garçons"]];
 const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/collect/description/";
 ---
 <Layout raw title="FRL - Volley Ball Dompierre sur Helpe – Club officiel">
@@ -74,7 +74,7 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
           {matchs.map((m, i) => (
             <article class="rounded-2xl border-l-4 border-club bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-              <p class="text-sm font-semibold capitalize text-club">{m.d!.toLocaleDateString(…)}{m.heure ? ` · ${heure(m.heure)}` : ""}</p>
+              <p class="text-sm font-semibold capitalize text-club">{m.d!.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}{m.heure ? ` · ${heure(m.heure)}` : ""}</p>
               <h3 class="mt-2 text-lg font-bold">{m.equipe} <span class="font-normal text-slate-400">vs</span> {nom(m.adversaire)}</h3>
               <p class="mt-1 text-sm text-slate-500">{m.lieu}</p>
               {i === prochain && timeOf(m.heure) && <p data-countdown data-date={ymd(m.d!)} data-time={timeOf(m.heure)} class="mt-3 inline-block rounded-full bg-gold/90 px-3 py-1 text-xs font-bold text-club-dark"></p>}
@@ -112,13 +112,12 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
     <section class="mx-auto max-w-3xl text-center">
       <h2 class="text-3xl font-extrabold tracking-tight">Le club en quelques mots</h2>
       <p class="mt-6 text-lg leading-relaxed text-slate-600">
-        Le FRL - Volley Ball Dompierre sur Helpe accueille joueurs et joueuses de tous âges, de l'Avesnois à l'Excellence.
-        Fondé en 1966 à Dompierre-sur-Helpe, le club réunit chaque semaine enfants, adolescents et adultes autour d'un volley
+        Le FRL - Volley Ball Dompierre sur Helpe accueille joueurs et joueuses de tous âges et de tous niveaux, du championnat Avesnois à l'Excellence.
+        Installé à Dompierre-sur-Helpe, le club réunit chaque semaine enfants, adolescents et adultes autour d'un volley
         convivial, dynamique et ouvert à tous. Entre entraînements, matchs, tournois jeunes et événements locaux, nous
         faisons vivre la passion du volley dans une ambiance familiale.
       </p>
       <a href={u("/histoire.html")} class="mt-6 inline-block font-semibold text-club hover:underline">Notre histoire et notre palmarès →</a>
-      <a href={u("/histoire.html")} class="mt-6 inline-block rounded-full border border-club px-5 py-2 font-semibold text-club transition hover:bg-club hover:text-white">Notre histoire et notre palmarès →</a>
     </section>
 
     <!-- PHOTOS -->
@@ -131,7 +130,7 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
         {photos.map(([src, alt]) => (
           <a href={u("/equipe.html")} class="group relative aspect-[4/3] overflow-hidden rounded-2xl shadow-md">
             <img src={u(`/images/${src}`)} alt={alt} loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
-            <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-3 pb-3 pt-12 text-sm font-semibold text-white">{alt}</span>
+            <span class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent px-3 pb-3 pt-14 text-sm font-bold text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]">{alt}</span>
           </a>
         ))}
       </div>

@@ -3,7 +3,7 @@ import { u, abs } from "../lib/url";
 const path = Astro.url.pathname.replace(u(""), "") || "/";
 // Galerie (désactivée pour l'instant) : ajouter ["Galerie", "/galerie.html"] dans la liste quand elle existera
 const links = [
-  ["Accueil", "/"], ["Équipes", "/equipe.html"], ["Actualités", "/actu.html"], ["Histoire", "/histoire.html"],
+  ["Accueil", "/"], ["Équipes", "/equipe.html"], ["Actualités", "/actu.html"],
   ["Live", "/live.html"], ["Calendriers", "/evenements.html"], ["Histoire", "/histoire.html"], ["Contact", "/contact.html"],
 ];
 const active = (h: string) => h === "/" ? path === "/" || path === "/index.html" : path.startsWith(h.replace(".html", ""));
