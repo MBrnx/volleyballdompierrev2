@@ -3,7 +3,8 @@ import { u, abs } from "../../lib/url";
 import Layout from "../../layouts/Layout.astro";
 import { cleanTime } from "../../lib/text";
 import { SENIORS, CAL_TEAMS } from "../../data/teams";
-import { getSheet, getResults, parseDate, teamStats, teamForm } from "../../lib/sheets";
+import { getSheet, getResults, parseDate, teamStats, teamForm, heure } from "../../lib/sheets";
+import { nom } from "../../data/noms";
 
 export function getStaticPaths() {
   return SENIORS.map(t => ({ params: { slug: t.slug }, props: { t } }));
@@ -53,7 +54,7 @@ const kpis = [["Matchs joués", s.played], ["Victoires", s.wins], ["Défaites", 
         {prochains.map(m => (
           <article class="rounded-2xl border-l-4 border-club bg-white p-4 shadow-sm">
             <p class="text-sm font-semibold capitalize text-club">{m.d!.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}{m.heure ? ` · ${cleanTime(m.heure)}` : ""}</p>
-            <p class="mt-1 font-bold">{m.equipe} <span class="font-normal text-slate-400">vs</span> {m.adversaire}</p>
+            <p class="mt-1 font-bold">{m.equipe} <span class="font-normal text-slate-400">vs</span> {nom(m.adversaire)}</p>
             <p class="text-sm text-slate-500">{m.lieu}</p>
           </article>
         ))}

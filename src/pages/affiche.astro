@@ -1,9 +1,14 @@
 ---
 import { u } from "../lib/url";
+import { existsSync, readdirSync } from "node:fs";
 import Layout from "../layouts/Layout.astro";
 import AdminGate from "../components/AdminGate.astro";
 import { LIVE_TEAMS } from "../data/teams";
 const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
+// Photos de fond : tout le contenu de public/images/affiche/ (repli sur une photo d'équipe tant que le dossier est vide)
+const DIR = "public/images/affiche";
+const fonds = (existsSync(DIR) ? readdirSync(DIR).filter(f => /\.(webp|jpe?g|png)$/i.test(f)).sort() : []).map(f => u(`/images/affiche/${encodeURIComponent(f)}`));
+if (!fonds.length) fonds.push(u("/images/femmes_senior.webp"));
 ---
 <Layout title="Affiche du week-end" noindex description="Outil interne : génère l'image des matchs du week-end.">
   <main id="main" class="mx-auto max-w-5xl px-4 py-10">
@@ -19,8 +24,10 @@ const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
           </div>
           <div id="days" class="mt-4 flex flex-wrap gap-4 text-sm font-semibold"></div>
           <div id="warn" class="mt-4 hidden whitespace-pre-line rounded-xl p-4 text-sm font-semibold"></div>
+          <div id="chk" class="mt-4 space-y-2"></div>
           <canvas id="cv" class="mt-5 w-full max-w-md rounded-2xl shadow-lg"></canvas>
-          <button id="dl" class="mt-4 rounded-full bg-club px-6 py-3 font-semibold text-white hover:bg-club-dark">⬇ Télécharger l'image</button>
+          <button id="dl" class="mt-4 rounded-full bg-club px-6 py-3 font-semibold text-white hover:bg-club-dark disabled:opacity-40">⬇ Télécharger l'image</button>
+          <button id="chg" class="mt-4 ml-2 rounded-full border border-club px-5 py-3 font-semibold text-club hover:bg-club hover:text-white">🎲 Changer la photo</button>
         </div>
         <div>
           <p class="text-sm font-semibold">Texte du post Facebook (modifiable)</p>
@@ -31,7 +38,7 @@ const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
       </div>
     </AdminGate>
   </main>
-  <div id="cfg" hidden data-live={JSON.stringify(LIVE_TEAMS)} data-bg={JSON.stringify([u("/images/affiche-fond.webp"), u("/images/femmes_senior.webp")])} data-logo={JSON.stringify([u("/images/logo-blanc.png"), u("/images/LogoDompierre.png")])}></div>
+  <div id="cfg" hidden data-live={JSON.stringify(LIVE_TEAMS)} data-bg={JSON.stringify(fonds)} data-logo={JSON.stringify([u("/images/logo/logo-blanc.png"), u("/images/logo/avatar-sombre.png")])}></div>
 </Layout>
 <script>
   import { api, gate } from "../lib/admin";
@@ -46,7 +53,14 @@ const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
   const parse = (s: string) => { const t = (s || "").trim(); if (t.includes("/")) { const [d, m, y] = t.split("/").map(Number); return d && m && y ? new Date(y, m - 1, d) : null; } const x = new Date(t); return isNaN(+x) ? null : x; };
 
   const weekends = new Map<string, M[]>();
-  let imgs: { bg?: any; logo?: any } | null = null;
+  const BGS: string[] = JSON.parse(cfg.bg || "[]");
+  let bgIdx = Math.floor(Math.random() * Math.max(BGS.length, 1)), logo: HTMLImageElement | null | undefined;
+  const loaded = new Map<string, HTMLImageElement | null>();
+  const one = (src: string) => loaded.has(src) ? Promise.resolve(loaded.get(src) ?? null) : new Promise<HTMLImageElement | null>(res => {
+    const im = new Image(); im.onload = () => { loaded.set(src, im); res(im); }; im.onerror = () => { loaded.set(src, null); res(null); }; im.src = src;
+  });
+  // photo courante (la suivante de la liste si elle ne se charge pas)
+  async function currentBg() { for (let k = 0; k < BGS.length; k++) { const i = (bgIdx + k) % BGS.length, im = await one(BGS[i]); if (im) { bgIdx = i; return im; } } return null; }
   const sundayOf = (k: string) => { const d = toDate(k); d.setDate(d.getDate() + 1); return d; };
   const weLabel = (k: string) => `${cap(longDay(toDate(k)))} – ${cap(longDay(sundayOf(k)))}`;
 
@@ -61,16 +75,22 @@ const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
   }
   async function draw() {
     const list = selected(), H = Number($("fmt").value), cv = $("cv") as HTMLCanvasElement;
+    const { erreurs, alertes } = verifier(list);
+    $("chk").innerHTML = erreurs.map(e => `<p class="rounded-xl bg-red-100 p-3 text-sm font-semibold text-red-700">⛔ ${esc(e)}</p>`).join("")
+      + alertes.map(a => `<p class="rounded-xl bg-amber-100 p-3 text-sm text-amber-700">⚠️ ${esc(a)}</p>`).join("")
+      + `<p class="text-xs text-slate-500">${esc(publication(list))}</p>`;
+    $("dl").disabled = erreurs.length > 0;
     cv.width = 1080; cv.height = H;
+    if (erreurs.length) { $("txt").value = ""; return; } // erreur bloquante : on ne génère pas l'affiche
     const { errors, warnings } = conflicts(list), warn = $("warn");
     warn.textContent = [...errors.map(e => "⛔ " + e), ...warnings.map(w => "⚠️ " + w)].join("\n");
     warn.className = "mt-4 whitespace-pre-line rounded-xl p-4 text-sm font-semibold " + (errors.length ? "bg-red-100 text-red-700" : warnings.length ? "bg-amber-100 text-amber-800" : "hidden");
     $("dl").disabled = errors.length > 0;
     if (errors.length) { $("txt").value = "Affiche non générée : corrigez d'abord les horaires dans le Google Sheet."; return; }
     await document.fonts.load('800 40px "Archivo Variable"').catch(() => {});
-    if (!imgs) imgs = { bg: await loadImg(JSON.parse(cfg.bg || "[]")), logo: await loadImg(JSON.parse(cfg.logo || "[]")) };
+    if (logo === undefined) logo = await loadImg(JSON.parse(cfg.logo || "[]"));
     const showLive = LIVE.some((l: any) => l.actif && list.some(m => m.equipe.toLowerCase() === l.team.toLowerCase()));
-    drawAffiche(cv.getContext("2d"), 1080, H, list, imgs, showLive);
+    drawAffiche(cv.getContext("2d"), 1080, H, list, { bg: await currentBg(), logo }, showLive);
     $("txt").value = caption(list, LIVE);
   }
 
@@ -90,6 +110,8 @@ const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
   });
   $("we").addEventListener("change", () => { renderDays(); draw(); });
   $("fmt").addEventListener("change", draw);
+  $("chg").hidden = BGS.length < 2;
+  $("chg").addEventListener("click", () => { let n = bgIdx; while (BGS.length > 1 && n === bgIdx) n = Math.floor(Math.random() * BGS.length); bgIdx = n; draw(); });
   $("dl").addEventListener("click", () => ($("cv") as HTMLCanvasElement).toBlob(b => {
     if (!b) return; const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `matchs-weekend-${$("we").value || "affiche"}.png`; a.click();
   }));

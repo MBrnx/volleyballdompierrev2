@@ -14,6 +14,7 @@
 
 html { scroll-behavior: smooth; }
 body { @apply bg-slate-50 text-slate-800 antialiased; }
+h1, h2, h3 { font-family: "Archivo Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif; }
 
 /* ---- Mode sombre : on inverse l'échelle de gris, tout le site suit sans toucher aux pages ---- */
 html.dark {

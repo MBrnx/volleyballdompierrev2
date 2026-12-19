@@ -4,7 +4,7 @@
 import sharp from "sharp";
 import { mkdirSync } from "node:fs";
 
-const SRC = "public/images/LogoDompierre.png";
+const SRC = "public/images/logo/avatar-clair.png";
 mkdirSync("public/icons", { recursive: true });
 
 async function edgeColor() {

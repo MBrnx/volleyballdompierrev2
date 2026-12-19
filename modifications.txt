@@ -1,0 +1,478 @@
+##FICHIER src/lib/sheets.ts
+<<<<
+export const cleanScore = (s?: string) => (s || "").replace(/\s*[-–—]\s*$/, "").trim();
+====
+export const cleanScore = (s?: string) => (s || "").replace(/\s*[-–—]\s*$/, "").trim();
+
+// Heure sans les secondes : « 10:30:00 » → « 10:30 », « 9h » → « 9:00 »
+export const heure = (h?: string) => { const m = /(\d{1,2})\s*[h:]\s*(\d{2})?/i.exec(h || ""); return m ? `${+m[1]}:${m[2] || "00"}` : (h || "").trim(); };
+>>>>
+
+##FICHIER src/pages/evenements.astro
+<<<<
+import { getSheet, getResults, parseDate, isTournoi, cleanScore } from "../lib/sheets";
+====
+import { getSheet, getResults, parseDate, isTournoi, cleanScore, heure } from "../lib/sheets";
+import { getClassement } from "../lib/ufolep";
+import { nom } from "../data/noms";
+>>>>
+<<<<
+const TEAMS = ["Dompierre A", "Dompierre B", "Dompierre C", "Dompierre D", "Dompierre A Féminine", "Dompierre B Féminine", "Cadets-Juniors", "Benjamins-Minimes", "Cadettes-Juniors"];
+====
+// (filtres d'équipes : voir CAL_TEAMS dans src/data/teams.ts)
+>>>>
+<<<<
+const prep = (rows: any[], dir: 1 | -1) => rows.filter(r => r.equipe && r.adversaire).map(r => ({ ...r, d: parseDate(r.date) }))
+====
+const mins = (h?: string) => { const m = /(\d{1,2})\s*[h:]\s*(\d{2})?/i.exec(h || ""); return m ? +m[1] * 60 + +(m[2] || 0) : 0; };
+const prep = (rows: any[], dir: 1 | -1) => rows.filter(r => r.equipe && r.adversaire).map(r => ({ ...r, d: parseDate(r.date) }))
+>>>>
+<<<<
+  .sort((a, b) => ((+(a.d ?? 9e15)) - (+(b.d ?? 9e15))) * dir);
+====
+  .sort((a, b) => ((+(a.d ?? 9e15)) - (+(b.d ?? 9e15))) * dir || mins(a.heure) - mins(b.heure));
+>>>>
+<<<<
+classements[k] = (await getSheet(k)).sort((a, b) => Number(a.Rang) - Number(b.Rang));
+====
+classements[k] = await getClassement(k);
+>>>>
+<<<<
+{TEAMS.map(t => <label class="cursor-pointer rounded-full bg-slate-100 px-3 py-1.5 text-sm has-[:checked]:bg-club has-[:checked]:text-white"><input type="checkbox" class="team sr-only" value={t} />{t}</label>)}
+====
+{CAL_TEAMS.map(([, key, label]) => <label class="cursor-pointer rounded-full bg-slate-100 px-3 py-1.5 text-sm has-[:checked]:bg-club has-[:checked]:text-white"><input type="checkbox" class="team sr-only" value={key} />{label}</label>)}
+>>>>
+<<<<
+<span class="font-normal text-slate-400">–</span>} {r.adversaire}</h3>
+====
+<span class="font-normal text-slate-400">–</span>} {nom(r.adversaire)}</h3>
+>>>>
+<<<<
+<p class="mt-1 text-sm text-slate-500">{r.heure} {r.matchs &&
+====
+<p class="mt-1 text-sm text-slate-500">{heure(r.heure)} {r.matchs &&
+>>>>
+<<<<
+{[...ADULTES, ...JEUNES].map(([k], i) => (
+====
+<p class="mt-3 text-center text-xs text-slate-500">Classements officiels UFOLEP 59 (hors Avesnois et jeunes), mis à jour toutes les 30 minutes.</p>
+      {[...ADULTES, ...JEUNES].map(([k], i) => (
+>>>>
+
+##FICHIER src/pages/index.astro
+<<<<
+import { getSheet, getResults, parseDate, outcome, isTournoi, cleanScore } from "../lib/sheets";
+====
+import { getSheet, getResults, parseDate, outcome, isTournoi, cleanScore, heure } from "../lib/sheets";
+import { nom } from "../data/noms";
+>>>>
+<<<<
+const matchs = (await getSheet("matchs_avenir"))
+====
+const upcoming = (await getSheet("matchs_avenir"))
+>>>>
+<<<<
+.filter(r => r.equipe && r.adversaire && r.d && at(r) >= Date.now() - 2 * 3600e3) // matchs à venir (ou commencés depuis moins de 2 h)
+====
+.filter(r => r.equipe && r.adversaire && r.d && +r.d >= +today) // le jour même est inclus
+>>>>
+<<<<
+.sort((a, b) => at(a) - at(b)) // le plus proche (date + heure) en premier
+====
+.sort((a, b) => at(a) - at(b)); // par date puis par heure
+>>>>
+<<<<
+.slice(0, 3);
+====
+const nbJour = upcoming.filter(r => +r.d! === +upcoming[0].d!).length; // tous les matchs du premier jour
+const matchs = upcoming.slice(0, Math.max(3, nbJour));
+const prochain = matchs.findIndex(r => at(r) > Date.now()); // le compte à rebours vise le premier match pas encore commencé
+>>>>
+<<<<
+{m.heure ? ` · ${m.heure}` : ""}
+====
+{m.heure ? ` · ${heure(m.heure)}` : ""}
+>>>>
+<<<<
+<span class="font-normal text-slate-400">vs</span> {m.adversaire}</h3>
+====
+<span class="font-normal text-slate-400">vs</span> {nom(m.adversaire)}</h3>
+>>>>
+<<<<
+{i === 0 && timeOf(m.heure) &&
+====
+{i === prochain && timeOf(m.heure) &&
+>>>>
+<<<<
+{cleanScore(r.score)}</span> {r.adversaire}</p>
+====
+{cleanScore(r.score)}</span> {nom(r.adversaire)}</p>
+>>>>
+<<<<
+<h1 class="text-4xl font-extrabold tracking-tight sm:text-6xl">FRL Volley-Ball<br />Dompierre-sur-Helpe</h1>
+====
+<h1 class="text-[clamp(1.75rem,7.5vw,3.75rem)] font-extrabold leading-tight tracking-tight">FRL - Volley Ball<br />Dompierre sur Helpe</h1>
+>>>>
+<<<<
+Le FRL Volley-Ball Dompierre-sur-Helpe accueille joueurs et joueuses de tous âges, de l'Avesnois à l'Excellence.
+====
+Le FRL - Volley Ball Dompierre sur Helpe accueille joueurs et joueuses de tous âges et de tous niveaux, du championnat Avesnois à l'Excellence.
+>>>>
+<<<<
+Situé au cœur de l'Avesnois, le club réunit
+====
+Installé à Dompierre-sur-Helpe, le club réunit
+>>>>
+<<<<
+faisons vivre la passion du volley dans une ambiance familiale.
+      </p>
+====
+faisons vivre la passion du volley dans une ambiance familiale.
+      </p>
+      <a href={u("/histoire.html")} class="mt-6 inline-block font-semibold text-club hover:underline">Notre histoire et notre palmarès →</a>
+>>>>
+<<<<
+const photos = [["femmes_senior.webp", "Équipe Féminine A"], ["hommes_seniorA.webp", "Équipe Masculine A"], ["cadets.webp", "Cadets"], ["minimes.webp", "Minimes"]];
+====
+const photos = [["hommes_seniorA.webp", "Senior A"], ["femmes_senior.webp", "Senior Féminines A"], ["cadets.webp", "Cadets-Juniors"], ["minimes.webp", "Minimes Garçons"]];
+>>>>
+<<<<
+bg-gradient-to-t from-black/70 to-transparent p-3 text-sm font-semibold text-white
+====
+bg-gradient-to-t from-black/90 via-black/60 to-transparent px-3 pb-3 pt-14 text-sm font-bold text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]
+>>>>
+
+##FICHIER src/pages/equipe.astro
+<<<<
+<div class="p-4"><h3 class="font-bold">{t.title}</h3><p class="text-sm text-slate-500">{t.horaires}</p></div>
+====
+<div class="p-4"><h3 class="font-bold">{t.title}</h3><p class="text-sm text-slate-500">{t.horaires}</p>{t.note && <p class="mt-1 text-xs text-slate-400">{t.note}</p>}</div>
+>>>>
+
+##FICHIER src/pages/equipes/[slug].astro
+<<<<
+import { getSheet, getResults, parseDate, teamStats, teamForm } from "../../lib/sheets";
+====
+import { getSheet, getResults, parseDate, teamStats, teamForm, heure } from "../../lib/sheets";
+import { nom } from "../../data/noms";
+>>>>
+<<<<
+{m.heure ? ` · ${m.heure}` : ""}
+====
+{m.heure ? ` · ${heure(m.heure)}` : ""}
+>>>>
+<<<<
+<span class="font-normal text-slate-400">vs</span> {m.adversaire}</p>
+====
+<span class="font-normal text-slate-400">vs</span> {nom(m.adversaire)}</p>
+>>>>
+
+##FICHIER src/pages/contact.astro
+<<<<
+["Baby Volley", `${pivot + 9} et après`, "9 ans et moins"]
+====
+["Baby Volley", `${pivot + 9} – ${pivot + 10}`, "8 – 9 ans"]
+>>>>
+<<<<
+["Juniors", `${pivot - 1} – ${pivot}`, "18 – 19 ans"]];
+====
+["Juniors", `${pivot - 1} – ${pivot}`, "18 – 19 ans"], ["Adultes", `${pivot - 2} et avant`, "20 ans et plus"]];
+>>>>
+<<<<
+  ["Mardi", ["Minimes & Cadets Garçons : 18h30 – 20h", "Séniors hommes C et D : 20h – 22h"]],
+====
+  ["Mardi", ["Minimes, Cadets & Juniors : 18h30 – 20h", "Seniors hommes C et D (et Juniors) : 20h – 22h"]],
+>>>>
+<<<<
+  ["Mercredi", ["Poussins, Benjamins mixtes : 17h – 18h30", "Baby Volley : 17h30 – 18h30", "Séniors Féminines A : 18h30 – 20h"]],
+====
+  ["Mercredi", ["Poussins, Benjamins mixtes : 17h15 – 18h30", "Baby Volley : 17h30 – 18h30", "Seniors Féminines A : 18h45 – 20h30 (Juniors sur convocation de la coach)"]],
+>>>>
+<<<<
+  ["Jeudi", ["Minimes & Cadettes Filles : 18h30 – 20h", "Séniors hommes A et B : 20h – 22h"]],
+====
+  ["Jeudi", ["Minimes, Cadettes & Juniors : 18h30 – 20h", "Seniors hommes A et B : 20h – 22h30"]],
+>>>>
+<<<<
+  ["Dimanche", ["Matchs séniors – matin"]],
+====
+  ["Dimanche", ["Matchs seniors – matin", "Salle ouverte de 9h à 15h, uniquement les jours de match à domicile"]],
+>>>>
+<<<<
+Catégories <span class="text-sm font-normal text-slate-500">
+====
+Catégories UFOLEP <span class="text-sm font-normal text-slate-500">
+>>>>
+
+##FICHIER src/pages/mentions-legales.astro
+<<<<
+actualités), Cloudflare Workers (score en direct). Votre adresse IP
+====
+actualités), site de l'UFOLEP 59 (classements officiels, lus lors de la mise à jour du site), Cloudflare Workers (score en direct) et <strong>OneSignal</strong> (notifications push : si vous les activez, un identifiant d'appareil et les équipes suivies sont enregistrés ; vous pouvez vous désabonner à tout moment depuis le bouton 🔔). Votre adresse IP
+>>>>
+
+##FICHIER src/layouts/Layout.astro
+<<<<
+import "@fontsource-variable/inter";
+====
+import "@fontsource-variable/inter";
+import "@fontsource-variable/archivo";
+>>>>
+<<<<
+image = "/images/LogoDompierre.png"
+====
+image = "/images/logo/logo-clair.png"
+>>>>
+<<<<
+logo: "https://volleyballdompierre.fr/images/LogoDompierre.png"
+====
+logo: "https://volleyballdompierre.fr/images/logo/logo-clair.png"
+>>>>
+<<<<
+<link rel="icon" type="image/png" href={u("/favicon.png")} />
+====
+<link rel="icon" type="image/svg+xml" href={u("/images/logo/avatar-clair.svg")} />
+    <link rel="icon" type="image/png" href={u("/favicon.png")} />
+>>>>
+<<<<
+<div id="consent" class="fixed inset-x-0 bottom-0 z-[60] hidden border-t bg-white p-4 shadow-2xl">
+====
+<div id="consent" class="fixed inset-x-0 bottom-0 z-[60] hidden border-t bg-white p-3 shadow-2xl sm:p-4">
+>>>>
+<<<<
+<div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 text-sm">
+====
+<div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 text-xs sm:gap-3 sm:text-sm">
+>>>>
+<<<<
+<p class="flex-1">🍪 Ce site utilise Google Analytics pour mesurer l'audience (données pseudonymisées, usage statistique uniquement).
+====
+<p class="min-w-0 flex-1 basis-56">🍪 Mesure d'audience : Umami (sans cookie) et Google Analytics (uniquement si vous acceptez).
+>>>>
+<<<<
+class="rounded-full bg-club px-4 py-2 font-semibold text-white hover:bg-club-dark">Accepter
+====
+class="rounded-full bg-club px-3 py-1.5 font-semibold text-white hover:bg-club-dark sm:px-4 sm:py-2">Accepter
+>>>>
+<<<<
+class="rounded-full border px-4 py-2 hover:bg-slate-100">Refuser
+====
+class="rounded-full border px-3 py-1.5 hover:bg-slate-100 sm:px-4 sm:py-2">Refuser
+>>>>
+
+##FICHIER src/components/Navbar.astro
+<<<<
+["Live", "/live.html"], ["Calendriers", "/evenements.html"], ["Contact", "/contact.html"],
+====
+["Live", "/live.html"], ["Calendriers", "/evenements.html"], ["Histoire", "/histoire.html"], ["Contact", "/contact.html"],
+>>>>
+<<<<
+<a href={u("/")} class="flex items-center gap-3 font-bold tracking-tight">
+====
+<a href={u("/")} class="flex items-center" aria-label="FRL - Volley Ball Dompierre sur Helpe, accueil">
+>>>>
+<<<<
+<img src={u("/images/LogoDompierre.png")} alt="Logo du club" class="h-10 w-10 rounded-lg object-contain" />
+====
+<img src={u("/images/logo/logo-sombre.svg")} alt="" class="h-12 w-auto object-contain" />
+>>>>
+<<<<
+<span class="hidden xl:block">Volley Dompierre</span>
+====
+>>>>
+
+##FICHIER src/components/Footer.astro
+<<<<
+<footer class="mt-24 bg-club-dark text-slate-300">
+====
+<footer class="mt-24 bg-club-dark text-white/85">
+>>>>
+<<<<
+<a href={u("/archives.html")} class="underline hover:text-white">Archives</a> ·
+====
+<a href={u("/histoire.html")} class="underline hover:text-white">Histoire</a> ·
+      <a href={u("/archives.html")} class="underline hover:text-white">Archives</a> ·
+>>>>
+<<<<
+class="text-slate-500 hover:text-white">Espace admin
+====
+class="text-white/50 hover:text-white">Espace admin
+>>>>
+<<<<
+<p class="mx-auto mt-3 max-w-3xl text-xs text-slate-400">
+====
+<p class="mx-auto mt-3 max-w-3xl text-xs text-white/65">
+>>>>
+<<<<
+VolleyBall Dompierre est une section sportive du
+====
+Le FRL - Volley Ball Dompierre sur Helpe est une section sportive du
+>>>>
+
+##FICHIER package.json
+<<<<
+"@fontsource-variable/inter": "^5.1.0",
+====
+"@fontsource-variable/archivo": "^5.1.0",
+    "@fontsource-variable/inter": "^5.1.0",
+>>>>
+
+##FICHIER src/styles/global.css
+<<<<
+body { @apply bg-slate-50 text-slate-800 antialiased; }
+====
+body { @apply bg-slate-50 text-slate-800 antialiased; }
+h1, h2, h3 { font-family: "Archivo Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif; }
+>>>>
+
+##FICHIER scripts/make-icons.mjs
+<<<<
+const SRC = "public/images/LogoDompierre.png";
+====
+const SRC = "public/images/logo/avatar-clair.png";
+>>>>
+
+##FICHIER src/lib/affiche.ts
+<<<<
+export function dateLabel(days: string[]): string {
+====
+// Contrôles avant génération : une seule salle (deux matchs à domicile à la même heure = erreur), jamais « 10h »
+export function verifier(list: M[]): { erreurs: string[]; alertes: string[] } {
+  const erreurs: string[] = [], alertes: string[] = [], vus = new Map<string, string>();
+  for (const m of list) {
+    if (!isHome(m) || isTournoi(m)) continue;
+    const h = minutes(m.heure), jour = cap(longDay(toDate(m.iso)));
+    if (h < 0) { alertes.push(`${jour} : heure manquante pour ${m.equipe} – ${m.adversaire}.`); continue; }
+    const k = `${m.iso}|${h}`;
+    if (vus.has(k)) erreurs.push(`${jour} : deux matchs à domicile à ${fmtTime(m.heure)} (${vus.get(k)} et ${m.equipe}). Une seule salle : corrigez le Google Sheet.`);
+    else vus.set(k, m.equipe);
+    if (h === 600) alertes.push(`${jour} : ${m.equipe} – ${m.adversaire} à 10H. Horaires habituels : 9H ou 10H30.`);
+  }
+  return { erreurs, alertes };
+}
+
+// Rappel de publication : le vendredi, ou plus tôt s'il y a un match le vendredi
+export function publication(list: M[]): string {
+  if (!list.length) return "";
+  const premier = toDate([...new Set(list.map(m => m.iso))].sort()[0]);
+  return premier.getDay() === 5 ? "📅 Match le vendredi : publier dès le jeudi." : "📅 Publication conseillée : le vendredi.";
+}
+
+export function dateLabel(days: string[]): string {
+>>>>
+<<<<
+px "Inter Variable", Arial, sans-serif
+====
+px "Archivo Variable", "Inter Variable", Arial, sans-serif
+>>>>
+<<<<
+const r = Math.max(W / imgs.bg.width, H / imgs.bg.height), w = imgs.bg.width * r, h = imgs.bg.height * r;
+====
+// recadrage centré : la photo est coupée de façon égale de chaque côté
+    const k = Math.max(W / imgs.bg.width, H / imgs.bg.height), sw = W / k, sh = H / k;
+>>>>
+<<<<
+c.drawImage(imgs.bg, (W - w) / 2, (H - h) / 2, w, h);
+====
+c.drawImage(imgs.bg, (imgs.bg.width - sw) / 2, (imgs.bg.height - sh) / 2, sw, sh, 0, 0, W, H);
+>>>>
+<<<<
+spaced("FRL — VOLLEY BALL DOMPIERRE SUR HELPE", 48, 63, 800, 18, 4.5);
+====
+spaced("FRL - VOLLEY BALL DOMPIERRE SUR HELPE", 48, 63, 800, 18, 4.5);
+>>>>
+<<<<
+const home = isHome(m), tour = isTournoi(m), time = fmtTime(m.heure);
+====
+const home = isHome(m), tour = isTournoi(m), time = tour ? "" : fmtTime(m.heure); // pas d'horaire pour les tournois
+>>>>
+
+##FICHIER src/pages/affiche.astro
+<<<<
+import { u } from "../lib/url";
+====
+import { u } from "../lib/url";
+import { existsSync, readdirSync } from "node:fs";
+>>>>
+<<<<
+const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
+====
+const field = "rounded-xl border border-slate-300 bg-white px-3 py-2";
+// Photos de fond : tout le contenu de public/images/affiche/ (repli sur une photo d'équipe tant que le dossier est vide)
+const DIR = "public/images/affiche";
+const fonds = (existsSync(DIR) ? readdirSync(DIR).filter(f => /\.(webp|jpe?g|png)$/i.test(f)).sort() : []).map(f => u(`/images/affiche/${encodeURIComponent(f)}`));
+if (!fonds.length) fonds.push(u("/images/femmes_senior.webp"));
+>>>>
+<<<<
+<select id="fmt" class={field}><option value="1350">Portrait 1080×1350</option><option value="1080">Carré 1080×1080</option></select></label>
+====
+<select id="fmt" class={field}><option value="1350">Facebook 1080×1350 (4:5)</option><option value="1920">Story Instagram 1080×1920</option><option value="1080">Carré 1080×1080</option></select></label>
+>>>>
+<<<<
+<canvas id="cv" class="mt-5 w-full max-w-md rounded-2xl shadow-lg"></canvas>
+====
+<div id="chk" class="mt-4 space-y-2"></div>
+          <canvas id="cv" class="mt-5 w-full max-w-md rounded-2xl shadow-lg"></canvas>
+>>>>
+<<<<
+<button id="dl" class="mt-4 rounded-full bg-club px-6 py-3 font-semibold text-white hover:bg-club-dark">⬇ Télécharger l'image</button>
+====
+<button id="dl" class="mt-4 rounded-full bg-club px-6 py-3 font-semibold text-white hover:bg-club-dark disabled:opacity-40">⬇ Télécharger l'image</button>
+          <button id="chg" class="mt-4 ml-2 rounded-full border border-club px-5 py-3 font-semibold text-club hover:bg-club hover:text-white">🎲 Changer la photo</button>
+>>>>
+<<<<
+data-bg={JSON.stringify([u("/images/affiche-fond.webp"), u("/images/femmes_senior.webp")])} data-logo={JSON.stringify([u("/images/logo-blanc.png"), u("/images/LogoDompierre.png")])}
+====
+data-bg={JSON.stringify(fonds)} data-logo={JSON.stringify([u("/images/logo/logo-blanc.png"), u("/images/logo/avatar-sombre.png")])}
+>>>>
+<<<<
+import { drawAffiche, caption, sortMatches, saturdayOf, toDate, isoOf, longDay, dateLabel, cap, type M } from "../lib/affiche";
+====
+import { drawAffiche, caption, sortMatches, saturdayOf, toDate, isoOf, longDay, dateLabel, cap, verifier, publication, type M } from "../lib/affiche";
+  import { esc } from "../lib/text";
+>>>>
+<<<<
+let imgs: { bg?: any; logo?: any } | null = null;
+====
+const BGS: string[] = JSON.parse(cfg.bg || "[]");
+  let bgIdx = Math.floor(Math.random() * Math.max(BGS.length, 1)), logo: HTMLImageElement | null | undefined;
+  const loaded = new Map<string, HTMLImageElement | null>();
+  const one = (src: string) => loaded.has(src) ? Promise.resolve(loaded.get(src) ?? null) : new Promise<HTMLImageElement | null>(res => {
+    const im = new Image(); im.onload = () => { loaded.set(src, im); res(im); }; im.onerror = () => { loaded.set(src, null); res(null); }; im.src = src;
+  });
+  // photo courante (la suivante de la liste si elle ne se charge pas)
+  async function currentBg() { for (let k = 0; k < BGS.length; k++) { const i = (bgIdx + k) % BGS.length, im = await one(BGS[i]); if (im) { bgIdx = i; return im; } } return null; }
+>>>>
+<<<<
+cv.width = 1080; cv.height = H;
+====
+const { erreurs, alertes } = verifier(list);
+    $("chk").innerHTML = erreurs.map(e => `<p class="rounded-xl bg-red-100 p-3 text-sm font-semibold text-red-700">⛔ ${esc(e)}</p>`).join("")
+      + alertes.map(a => `<p class="rounded-xl bg-amber-100 p-3 text-sm text-amber-700">⚠️ ${esc(a)}</p>`).join("")
+      + `<p class="text-xs text-slate-500">${esc(publication(list))}</p>`;
+    $("dl").disabled = erreurs.length > 0;
+    cv.width = 1080; cv.height = H;
+    if (erreurs.length) { $("txt").value = ""; return; } // erreur bloquante : on ne génère pas l'affiche
+>>>>
+<<<<
+await document.fonts.load('800 40px "Inter Variable"').catch(() => {});
+====
+await document.fonts.load('800 40px "Archivo Variable"').catch(() => {});
+>>>>
+<<<<
+if (!imgs) imgs = { bg: await loadImg(JSON.parse(cfg.bg || "[]")), logo: await loadImg(JSON.parse(cfg.logo || "[]")) };
+====
+if (logo === undefined) logo = await loadImg(JSON.parse(cfg.logo || "[]"));
+>>>>
+<<<<
+drawAffiche(cv.getContext("2d"), 1080, H, list, imgs, showLive);
+====
+drawAffiche(cv.getContext("2d"), 1080, H, list, { bg: await currentBg(), logo }, showLive);
+>>>>
+<<<<
+$("fmt").addEventListener("change", draw);
+====
+$("fmt").addEventListener("change", draw);
+  $("chg").hidden = BGS.length < 2;
+  $("chg").addEventListener("click", () => { let n = bgIdx; while (BGS.length > 1 && n === bgIdx) n = Math.floor(Math.random() * BGS.length); bgIdx = n; draw(); });
+>>>>

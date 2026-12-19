@@ -1,0 +1,16 @@
+---
+// PAGE MASQUÉE (le préfixe « _ » empêche Astro de la publier : ni menu, ni sitemap).
+// Pour l'activer : renommer en partenaires.astro, remplir src/data/partenaires.ts, ajouter le lien dans Navbar/Footer.
+import { u } from "../lib/url";
+import Layout from "../layouts/Layout.astro";
+import { PARTENAIRES } from "../data/partenaires";
+---
+<Layout title="Nos partenaires" description="Les entreprises et commerces qui soutiennent le club de volley de Dompierre-sur-Helpe.">
+  <main id="main" class="mx-auto max-w-4xl px-4 py-12">
+    <h1 class="text-center text-4xl font-extrabold tracking-tight">Nos partenaires</h1>
+    <p class="mx-auto mt-4 max-w-2xl text-center text-slate-600">Merci aux entreprises et commerces qui soutiennent le club.</p>
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-8">
+      {PARTENAIRES.map(s => <a href={s.url} target="_blank" rel="noopener sponsored"><img src={u(`/images/sponsors/${s.logo}`)} alt={s.name} loading="lazy" class="h-20 w-auto" /></a>)}
+    </div>
+  </main>
+</Layout>

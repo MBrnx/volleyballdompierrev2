@@ -4,14 +4,14 @@ const path = Astro.url.pathname.replace(u(""), "") || "/";
 // Galerie (désactivée pour l'instant) : ajouter ["Galerie", "/galerie.html"] dans la liste quand elle existera
 const links = [
   ["Accueil", "/"], ["Équipes", "/equipe.html"], ["Actualités", "/actu.html"], ["Histoire", "/histoire.html"],
-  ["Live", "/live.html"], ["Calendriers", "/evenements.html"], ["Contact", "/contact.html"],
+  ["Live", "/live.html"], ["Calendriers", "/evenements.html"], ["Histoire", "/histoire.html"], ["Contact", "/contact.html"],
 ];
 const active = (h: string) => h === "/" ? path === "/" || path === "/index.html" : path.startsWith(h.replace(".html", ""));
 ---
 <header class="sticky top-0 z-50 border-b border-white/10 bg-club-dark text-white lg:bg-club-dark/90 lg:backdrop-blur-lg">
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-    <a href={u("/")} class="flex items-center gap-3 font-bold tracking-tight">
-      <img src={u("/images/LogoDompierre.png")} alt="Logo du club" class="h-10 w-10 rounded-lg object-contain" />
+    <a href={u("/")} class="flex items-center" aria-label="FRL - Volley Ball Dompierre sur Helpe, accueil">
+      <img src={u("/images/logo/logo-sombre.svg")} alt="" class="h-12 w-auto object-contain" />
     </a>
     <nav class="hidden gap-1 lg:flex">
       {links.map(([label, href]) => (
