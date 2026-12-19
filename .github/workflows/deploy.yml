@@ -28,6 +28,8 @@ jobs:
           echo "PUBLIC_ONESIGNAL_APP_ID=${{ vars.ONESIGNAL_APP_ID }}" >> $GITHUB_ENV
       - run: npm ci
       - run: npm run build
+        env: 
+          TZ: Europe/Paris
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   deploy:

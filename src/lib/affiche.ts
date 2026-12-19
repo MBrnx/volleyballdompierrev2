@@ -153,16 +153,3 @@ export function drawAffiche(c: any, W: number, H: number, list: M[], imgs: { bg?
   if (showLive) { c.fillStyle = "#fff"; c.textAlign = "left"; c.font = F(800, 21); c.fillText("Chaînes YouTube de nos équipes — liens dans le post.", 48, H - 92); }
   if (imgs.logo) { const lw = 110, lh = lw * imgs.logo.height / imgs.logo.width; c.drawImage(imgs.logo, 1032 - lw, H - 60 - lh, lw, lh); }
 }
-
-// Règles du bureau : une seule salle (deux matchs à domicile ne peuvent pas avoir la même heure) ; « 10h » est inhabituel
-export function conflicts(list: M[]) {
-  const errors: string[] = [], warnings: string[] = [], seen = new Map<string, M>();
-  for (const m of list) {
-    const t = fmtTime(m.heure);
-    if (t === "10H") warnings.push(`${m.equipe} – ${m.adversaire} : horaire « 10h » inhabituel (10h30 ?)`);
-    if (!t || isTournoi(m) || !isHome(m)) continue;
-    const k = m.iso + "|" + t, o = seen.get(k);
-    if (o) errors.push(`${cap(longDay(toDate(m.iso)))} à ${t} : ${o.equipe} et ${m.equipe} jouent à domicile en même temps (une seule salle)`); else seen.set(k, m);
-  }
-  return { errors, warnings };
-}

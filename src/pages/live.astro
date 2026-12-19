@@ -80,7 +80,7 @@ const badge = "text-[clamp(.85rem,2.3cqw,1.9rem)] rounded bg-rose-600 px-[1cqw] 
     const ch = CHANNELS.find(c => c.id === live.channelId);
     key = ch ? ch.key : null;
     setText("team", ch ? ch.name : live.channelName || "Équipe Dompierre");
-    $("player").src = `https://www.youtube.com/embed/${encodeURIComponent(live.videoId)}?autoplay=1&mute=1&rel=0&fs=0`;
+    $("player").src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(live.videoId)}?autoplay=1&mute=1&rel=0&fs=0&playsinline=1`;
     reset();
     document.querySelectorAll("[data-vid]").forEach(c => c.classList.toggle("ring-4", c.dataset.vid === current));
     score();
@@ -114,7 +114,7 @@ const badge = "text-[clamp(.85rem,2.3cqw,1.9rem)] rounded bg-rose-600 px-[1cqw] 
     load(lives[0]);
     if (lives.length > 1) thumbs(lives);
 
-    const start = () => { if (!timer) timer = setInterval(score, 5000); };
+    const start = () => { if (!timer) timer = setInterval(score, 10000); };
     const stop = () => { clearInterval(timer); timer = null; };
     document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else { score(); start(); } });
     start();

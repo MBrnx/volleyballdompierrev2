@@ -1,4 +1,4 @@
-importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js"); // notifications (OneSignal)
+try { importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js"); } catch (e) {} // CDN bloqué : le cache doit continuer de marcher
 
 // Service worker : pages en « réseau d'abord » (repli hors-ligne), fichiers statiques en cache.
 // Les appels à d'autres domaines (Worker du score, Google Sheets, YouTube) ne sont JAMAIS mis en cache.
@@ -15,9 +15,10 @@ self.addEventListener("fetch", e => {
 
   if (req.mode === "navigate") {
     e.respondWith(
-      fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
-        .catch(() => caches.match(req).then(m => m || caches.match(self.registration.scope)))
-    );
+      Promise.race([fetch(req), new Promise((_, no) => setTimeout(no, 5000))]) // réseau lent : repli sur le cache après 5 s
+        .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
+        .catch(() => caches.match(req).then(m => m || caches.match(self.registration.scope)).then(m => m || fetch(req)))
+     );
     return;
   }
   e.respondWith(caches.match(req).then(cached => {

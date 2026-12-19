@@ -23,7 +23,6 @@ if (!fonds.length) fonds.push(u("/images/femmes_senior.webp"));
               <select id="fmt" class={field}><option value="1350">Portrait 1080×1350</option><option value="1080">Carré 1080×1080</option><option value="1920">Story Instagram 1080×1920</option></select></label>
           </div>
           <div id="days" class="mt-4 flex flex-wrap gap-4 text-sm font-semibold"></div>
-          <div id="warn" class="mt-4 hidden whitespace-pre-line rounded-xl p-4 text-sm font-semibold"></div>
           <div id="chk" class="mt-4 space-y-2"></div>
           <canvas id="cv" class="mt-5 w-full max-w-md rounded-2xl shadow-lg"></canvas>
           <button id="dl" class="mt-4 rounded-full bg-club px-6 py-3 font-semibold text-white hover:bg-club-dark disabled:opacity-40">⬇ Télécharger l'image</button>
@@ -42,7 +41,8 @@ if (!fonds.length) fonds.push(u("/images/femmes_senior.webp"));
 </Layout>
 <script>
   import { api, gate } from "../lib/admin";
-  import { drawAffiche, caption, conflicts, sortMatches, saturdayOf, toDate, isoOf, longDay, dateLabel, cap, type M } from "../lib/affiche";
+  import { drawAffiche, caption, sortMatches, saturdayOf, toDate, isoOf, longDay, dateLabel, cap, verifier, publication, type M } from "../lib/affiche";
+  import { esc } from "../lib/text";
 
   const $ = (id: string) => document.getElementById(id) as any;
   const cfg = $("cfg").dataset;
@@ -82,11 +82,6 @@ if (!fonds.length) fonds.push(u("/images/femmes_senior.webp"));
     $("dl").disabled = erreurs.length > 0;
     cv.width = 1080; cv.height = H;
     if (erreurs.length) { $("txt").value = ""; return; } // erreur bloquante : on ne génère pas l'affiche
-    const { errors, warnings } = conflicts(list), warn = $("warn");
-    warn.textContent = [...errors.map(e => "⛔ " + e), ...warnings.map(w => "⚠️ " + w)].join("\n");
-    warn.className = "mt-4 whitespace-pre-line rounded-xl p-4 text-sm font-semibold " + (errors.length ? "bg-red-100 text-red-700" : warnings.length ? "bg-amber-100 text-amber-800" : "hidden");
-    $("dl").disabled = errors.length > 0;
-    if (errors.length) { $("txt").value = "Affiche non générée : corrigez d'abord les horaires dans le Google Sheet."; return; }
     await document.fonts.load('800 40px "Archivo Variable"').catch(() => {});
     if (logo === undefined) logo = await loadImg(JSON.parse(cfg.logo || "[]"));
     const showLive = LIVE.some((l: any) => l.actif && list.some(m => m.equipe.toLowerCase() === l.team.toLowerCase()));

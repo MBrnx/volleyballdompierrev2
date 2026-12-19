@@ -21,8 +21,11 @@ export function icsHref(m: { equipe: string; adversaire: string; lieu?: string; 
   const ymd = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
   const t = /(\d{1,2})\s*[h:]\s*(\d{2})?/i.exec(m.heure || "");
   const when = t
-    ? `DTSTART:${ymd}T${p(+t[1])}${p(+(t[2] || 0))}00\nDTEND:${ymd}T${p(+t[1] + 2)}${p(+(t[2] || 0))}00`
+    ? `DTSTART:${ymd}T${p(+t[1])}${p(+(t[2] || 0))}00\r\nDTEND:${ymd}T${p(Math.min(+t[1] + 2, 23))}${p(+(t[2] || 0))}00`
     : `DTSTART;VALUE=DATE:${ymd}`;
-  const ics = `BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nUID:${ymd}-${esc(m.equipe)}@volleyballdompierre.fr\nSUMMARY:${m.equipe} – ${m.adversaire}\nLOCATION:${m.lieu || ""}\n${when}\nEND:VEVENT\nEND:VCALENDAR`;
+  const uid = `${ymd}-${m.equipe}-${m.adversaire}`.replace(/[^a-zA-Z0-9]/g, "");
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const txt = (s: string) => s.replace(/[\\;,]/g, c => "\\" + c);
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FRL - Volley Ball Dompierre//FR", "BEGIN:VEVENT", `UID:${uid}@volleyballdompierre.fr`, `DTSTAMP:${stamp}`, `SUMMARY:${txt(`${m.equipe} – ${m.adversaire}`)}`, `LOCATION:${txt(m.lieu || "")}`, when, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   return "data:text/calendar;charset=utf8," + encodeURIComponent(ics);
 }

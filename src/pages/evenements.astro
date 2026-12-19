@@ -4,7 +4,7 @@ import Layout from "../layouts/Layout.astro";
 import { getSheet, getResults, parseDate, isTournoi, cleanScore, heure } from "../lib/sheets";
 import { getClassement } from "../lib/ufolep";
 import { nom } from "../data/noms";
-import { linkify, icsHref, cleanTime } from "../lib/text";
+import { linkify, icsHref } from "../lib/text";
 import { CAL_TEAMS } from "../data/teams";
 
 // (filtres d'équipes : voir CAL_TEAMS dans src/data/teams.ts)
@@ -18,8 +18,8 @@ const group = (rows: any[]) => rows.reduce((g: any[], r) => { const l = g[g.leng
 const home = (r: any) => (r.lieu || "").toLowerCase().includes("dompierre");
 
 const [av, re, ev] = await Promise.all([getSheet("matchs_avenir"), getResults(), getSheet("evenements")]);
-const avenir = group(prep(av, 1)), resultats = group(prep(re, -1));
 const today = new Date(); today.setHours(0, 0, 0, 0);
+const avenir = group(prep(av, 1).filter(r => !r.d || r.d >= today)), resultats = group(prep(re, -1));
 const evs = ev.map(e => ({ ...e, d: parseDate(e.date) }));
 const upcoming = evs.filter(e => !e.d || e.d >= today).sort((a, b) => +(a.d ?? 9e15) - +(b.d ?? 9e15));
 const past = evs.filter(e => e.d && e.d < today).sort((a, b) => +b.d - +a.d);

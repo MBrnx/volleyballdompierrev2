@@ -13,10 +13,6 @@ const upcoming = (await getSheet("matchs_avenir"))
   .filter(r => r.equipe && r.adversaire && r.d && +r.d >= +today) // le jour même est inclus
   .sort((a, b) => at(a) - at(b)); // par date puis par heure
 
-// Tous les matchs du prochain jour de match ; sinon les 3 prochains
-const firstDay = upcoming[0]?.d?.toDateString();
-const sameDay = upcoming.filter(r => r.d!.toDateString() === firstDay);
-
 const nbJour = upcoming.filter(r => +r.d! === +upcoming[0].d!).length; // tous les matchs du premier jour
 const matchs = upcoming.slice(0, Math.max(3, nbJour));
 const prochain = matchs.findIndex(r => at(r) > Date.now()); // le compte à rebours vise le premier match pas encore commencé
