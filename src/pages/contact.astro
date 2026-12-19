@@ -44,7 +44,7 @@ const card = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100";
           <a href={u("/rejoindre.html")} class="mt-4 ml-3 inline-block font-semibold text-club hover:underline">Questions fréquentes →</a>
         </section>
         <section class={card + " overflow-x-auto"}>
-          <h2 class="mb-3 text-xl font-bold text-club">Catégories <span class="text-sm font-normal text-slate-500">(saison {saison - 1}-{saison})</span></h2>
+          <h2 class="mb-3 text-xl font-bold text-club">Catégories UFOLEP <span class="text-sm font-normal text-slate-500">(saison {saison - 1}-{saison})</span></h2>
           <table class="w-full text-center text-sm"><thead class="bg-club-light text-club"><tr><th class="p-2">Catégorie</th><th class="p-2">Années de naissance</th><th class="p-2">Âge approximatif</th></tr></thead>
             <tbody>{cats.map(c => <tr class="border-t"><td class="p-2 font-semibold">{c[0]}</td><td class="p-2">{c[1]}</td><td class="p-2">{c[2]}</td></tr>)}</tbody></table>
         </section>

@@ -97,3 +97,6 @@ export function teamForm(results: Row[], team: string, n = 5) {
 // Résultat d'un tournoi jeunes : adversaire « Tournoi », score = classement (« 1er - », « 2ème - »…)
 export const isTournoi = (r: Row) => /^tournoi/i.test((r.adversaire || "").trim()) || /^tournoi/i.test((r.equipe || "").trim());
 export const cleanScore = (s?: string) => (s || "").replace(/\s*[-–—]\s*$/, "").trim();
+
+// Heure sans les secondes : « 10:30:00 » → « 10:30 », « 9h » → « 9:00 »
+export const heure = (h?: string) => { const m = /(\d{1,2})\s*[h:]\s*(\d{2})?/i.exec(h || ""); return m ? `${+m[1]}:${m[2] || "00"}` : (h || "").trim(); };

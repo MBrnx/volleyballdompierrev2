@@ -22,6 +22,28 @@ export function saturdayOf(d: Date): Date | null {
   const s = new Date(d); s.setDate(d.getDate() + off); return s;
 }
 
+// Contrôles avant génération : une seule salle (deux matchs à domicile à la même heure = erreur), jamais « 10h »
+export function verifier(list: M[]): { erreurs: string[]; alertes: string[] } {
+  const erreurs: string[] = [], alertes: string[] = [], vus = new Map<string, string>();
+  for (const m of list) {
+    if (!isHome(m) || isTournoi(m)) continue;
+    const h = minutes(m.heure), jour = cap(longDay(toDate(m.iso)));
+    if (h < 0) { alertes.push(`${jour} : heure manquante pour ${m.equipe} – ${m.adversaire}.`); continue; }
+    const k = `${m.iso}|${h}`;
+    if (vus.has(k)) erreurs.push(`${jour} : deux matchs à domicile à ${fmtTime(m.heure)} (${vus.get(k)} et ${m.equipe}). Une seule salle : corrigez le Google Sheet.`);
+    else vus.set(k, m.equipe);
+    if (h === 600) alertes.push(`${jour} : ${m.equipe} – ${m.adversaire} à 10H. Horaires habituels : 9H ou 10H30.`);
+  }
+  return { erreurs, alertes };
+}
+
+// Rappel de publication : le vendredi, ou plus tôt s'il y a un match le vendredi
+export function publication(list: M[]): string {
+  if (!list.length) return "";
+  const premier = toDate([...new Set(list.map(m => m.iso))].sort()[0]);
+  return premier.getDay() === 5 ? "📅 Match le vendredi : publier dès le jeudi." : "📅 Publication conseillée : le vendredi.";
+}
+
 export function dateLabel(days: string[]): string {
   const ds = days.map(toDate);
   if (!ds.every(d => d.getMonth() === ds[0].getMonth() && d.getFullYear() === ds[0].getFullYear())) return ds.map(d => `${cap(longDay(d))} ${d.getFullYear()}`).join(" & ");
@@ -72,8 +94,9 @@ export function drawAffiche(c: any, W: number, H: number, list: M[], imgs: { bg?
   // Fond : photo en noir et blanc assombrie
   c.fillStyle = "#101010"; c.fillRect(0, 0, W, H);
   if (imgs.bg) {
-    const r = Math.max(W / imgs.bg.width, H / imgs.bg.height), w = imgs.bg.width * r, h = imgs.bg.height * r;
-    c.drawImage(imgs.bg, (W - w) / 2, (H - h) / 2, w, h);
+    // recadrage centré : la photo est coupée de façon égale de chaque côté
+    const k = Math.max(W / imgs.bg.width, H / imgs.bg.height), sw = W / k, sh = H / k;
+    c.drawImage(imgs.bg, (imgs.bg.width - sw) / 2, (imgs.bg.height - sh) / 2, sw, sh, 0, 0, W, H);
     c.globalCompositeOperation = "saturation"; c.fillStyle = "#000"; c.fillRect(0, 0, W, H); c.globalCompositeOperation = "source-over";
     c.fillStyle = "rgba(8,8,8,0.74)"; c.fillRect(0, 0, W, H);
   }
@@ -81,7 +104,7 @@ export function drawAffiche(c: any, W: number, H: number, list: M[], imgs: { bg?
   const days = [...new Set(list.map(m => m.iso))];
   const t = titles(days.length ? days : [isoOf(new Date())]);
   c.textBaseline = "alphabetic";
-  c.fillStyle = "#fff"; spaced("FRL — VOLLEY BALL DOMPIERRE SUR HELPE", 48, 63, 800, 18, 4.5);
+  c.fillStyle = "#fff"; spaced("FRL - VOLLEY BALL DOMPIERRE SUR HELPE", 48, 63, 800, 18, 4.5);
   c.fillStyle = GREEN; c.fillRect(980, 54, 52, 4);
   c.fillRect(48, 93, 984, 47); c.fillStyle = "#fff"; spaced(t.banner, 66, 124, 800, 19, 4.5);
   c.fillStyle = "#fff"; c.textAlign = "left"; c.font = F(900, fitSize(t.title, 984, 900, 58, 30)); c.fillText(t.title, 48, 205);
@@ -102,7 +125,7 @@ export function drawAffiche(c: any, W: number, H: number, list: M[], imgs: { bg?
     c.fillStyle = "rgba(255,255,255,0.28)"; c.fillRect(60 + spacedW(label, 800, 15, 3.2) + 16, y + 19, 1020 - (60 + spacedW(label, 800, 15, 3.2) + 16), 2);
     y += DAY;
     for (const m of dl) {
-      const home = isHome(m), tour = isTournoi(m), time = fmtTime(m.heure);
+      const home = isHome(m), tour = isTournoi(m), time = tour ? "" : fmtTime(m.heure); // pas d'horaire pour les tournois
       c.fillStyle = "rgba(22,22,22,0.82)"; c.fillRect(48, y, 984, ROW);
       c.fillStyle = home ? GREEN : GREY; c.fillRect(48, y, 4, ROW);
       // pastille domicile / extérieur
