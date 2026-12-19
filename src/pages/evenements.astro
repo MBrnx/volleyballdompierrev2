@@ -77,7 +77,7 @@ const tabs = [["avenir", "Matchs à venir"], ["resultats", "Résultats"], ["even
               {g.rows.map((r: any) => (
                 <article class="match rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100" data-eq={r.equipe.trim().toLowerCase()} data-adv={r.adversaire.trim().toLowerCase()} data-lieu={home(r) ? "domicile" : "extérieur"}>
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="font-bold">{id === "resultats" && isTournoi(r) ? "🏆 " : ""}{r.equipe} {id === "resultats" ? <span class="mx-1 rounded bg-club px-2 py-0.5 text-white">{cleanScore(r.score)}</span> : <span class="font-normal text-slate-400">–</span>} {nom(r.adversaire)}</h3>
+                    <h3 class="font-bold">{id === "resultats" && isTournoi(r) ? "🏆 " : ""}{r.equipe} {id === "resultats" ? <span class="mx-1 rounded bg-club px-2 py-0.5 text-white">{cleanScore(r.score)}</span> : <span class="font-normal text-slate-500">–</span>} {nom(r.adversaire)}</h3>
                     <span class:list={["rounded-full px-3 py-1 text-xs font-semibold", home(r) ? "bg-club-light text-club" : "bg-amber-100 text-amber-700"]}>{home(r) ? "Domicile" : "Extérieur"}</span>
                   </div>
                   {id === "avenir" ? (
@@ -95,7 +95,7 @@ const tabs = [["avenir", "Matchs à venir"], ["resultats", "Résultats"], ["even
     <section data-panel="evenements" class="mt-8 hidden space-y-3">
       {upcoming.length + past.length === 0 && <p class="rounded-xl bg-white p-6 text-center text-slate-500">Aucun événement prévu</p>}
       {[...upcoming, ...(past.length ? [{ sep: true }] : []), ...past].map((e: any) => e.sep
-        ? <h2 class="pt-6 text-center text-sm font-bold uppercase tracking-wider text-slate-400">Événements passés</h2>
+        ? <h2 class="pt-6 text-center text-sm font-bold uppercase tracking-wider text-slate-500">Événements passés</h2>
         : <article class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
             <p class="text-xs font-bold uppercase tracking-wider text-club">{e.date}</p>
             <h3 class="mt-1 font-bold">{e.titre}</h3>

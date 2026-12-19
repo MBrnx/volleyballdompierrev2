@@ -67,3 +67,10 @@ const card = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100";
     </section>
   </main>
 </Layout>
+<script>
+  const box = document.getElementById("map")!;
+  document.getElementById("map-btn")!.addEventListener("click", () => {
+    box.className = "aspect-video overflow-hidden rounded-2xl shadow-lg";
+    box.innerHTML = `<iframe title="Localisation de la salle polyvalente" class="h-full w-full border-0" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="${box.dataset.src}"></iframe>`;
+  });
+</script>

@@ -3,6 +3,25 @@ const SHEET_ID = "1wtpLYneJyQFe4-o90XLFzhWs2oXaWi6vhUMq55__d6o";
 const memo = new Map<string, Promise<Row[]>>();
 export type Row = Record<string, string>;
 
+// Secours si opensheet.elk.sh est en panne : lecture directe de l'export CSV de Google Sheets
+async function viaGoogle(sheetId: string, name: string): Promise<Row[]> {
+  const r = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}`);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const t = await r.text(), rows: string[][] = [];
+  let row: string[] = [], cell = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const [head, ...body] = rows;
+  return body.filter(b => b.some(x => x.trim())).map(b => Object.fromEntries(head.map((h, j) => [h, b[j] ?? ""])));
+}
+
 // Lecture au moment du build (puis reconstruction automatique toutes les 30 min)
 export function getSheet(name: string, sheetId: string = SHEET_ID): Promise<Row[]> {
   const key = `${sheetId}:${name}`;
@@ -17,6 +36,7 @@ export function getSheet(name: string, sheetId: string = SHEET_ID): Promise<Row[
           return Array.isArray(d) ? d : [];
         } catch (e) {
           if (i < 2) { await new Promise(res => setTimeout(res, 2000)); continue; }
+          try { return await viaGoogle(sheetId, name); } catch {} // secours Google
           // Sur GitHub Actions (CI) : on fait échouer le build => le site en ligne reste l'ancienne version, intacte
           if ((globalThis as any).process?.env?.CI) throw new Error(`[sheets] ${name} indisponible : ${(e as Error).message}`);
           console.warn(`[sheets] ${name} indisponible :`, (e as Error).message);

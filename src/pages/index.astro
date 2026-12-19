@@ -34,7 +34,7 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
 <Layout raw title="FRL - Volley Ball Dompierre sur Helpe – Club officiel">
   <!-- HERO -->
   <section class="relative isolate flex min-h-[92svh] items-center justify-center overflow-hidden">
-    <img src={u("/images/salle_volley.webp")} alt="" class="absolute inset-0 -z-20 h-full w-full object-cover" />
+    <img src={u("/images/salle_volley.webp")} alt="" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover" />
     <div class="absolute inset-0 -z-10 bg-gradient-to-b from-club-dark/80 via-club-dark/60 to-slate-50"></div>
     <div class="mx-auto max-w-4xl px-4 py-24 text-center text-white">
       <p class="mb-4 inline-block rounded-full bg-white/15 px-4 py-1 text-sm font-medium backdrop-blur">🏐 Dompierre-sur-Helpe · Avesnois</p>
@@ -55,7 +55,7 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
         <div class="rounded-2xl bg-white p-6 text-center shadow-xl shadow-club/10 ring-1 ring-slate-100">
           <p class="text-4xl font-extrabold text-club">{n}</p>
           <p class="mt-1 text-sm font-medium uppercase tracking-wider text-slate-500">{l}</p>
-          {sub && <p class="mt-0.5 text-xs text-slate-400">{sub}</p>}
+          {sub && <p class="mt-0.5 text-xs text-slate-500">{sub}</p>}
         </div>
       ))}
     </section>
@@ -71,7 +71,7 @@ const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/co
           {matchs.map((m, i) => (
             <article class="rounded-2xl border-l-4 border-club bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
               <p class="text-sm font-semibold capitalize text-club">{m.d!.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}{m.heure ? ` · ${heure(m.heure)}` : ""}</p>
-              <h3 class="mt-2 text-lg font-bold">{m.equipe} <span class="font-normal text-slate-400">vs</span> {nom(m.adversaire)}</h3>
+              <h3 class="mt-2 text-lg font-bold">{m.equipe} <span class="font-normal text-slate-500">vs</span> {nom(m.adversaire)}</h3>
               <p class="mt-1 text-sm text-slate-500">{m.lieu}</p>
               {i === prochain && timeOf(m.heure) && <p data-countdown data-date={ymd(m.d!)} data-time={timeOf(m.heure)} class="mt-3 inline-block rounded-full bg-gold/90 px-3 py-1 text-xs font-bold text-club-dark"></p>}
             </article>
