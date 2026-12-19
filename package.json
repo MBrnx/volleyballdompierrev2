@@ -13,7 +13,10 @@
     "@fontsource-variable/archivo": "^5.1.0",
     "@fontsource-variable/inter": "^5.1.0",
     "@tailwindcss/vite": "^4.0.0",
-    "astro": "^5.0.0",
+    "astro": "^7.3.8",
     "tailwindcss": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
   }
 }

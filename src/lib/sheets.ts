@@ -18,7 +18,7 @@ export function getSheet(name: string, sheetId: string = SHEET_ID): Promise<Row[
         } catch (e) {
           if (i < 2) { await new Promise(res => setTimeout(res, 2000)); continue; }
           // Sur GitHub Actions (CI) : on fait échouer le build => le site en ligne reste l'ancienne version, intacte
-          if (process.env.CI) throw new Error(`[sheets] ${name} indisponible : ${(e as Error).message}`);
+          if ((globalThis as any).process?.env?.CI) throw new Error(`[sheets] ${name} indisponible : ${(e as Error).message}`);
           console.warn(`[sheets] ${name} indisponible :`, (e as Error).message);
           return [];
         }
