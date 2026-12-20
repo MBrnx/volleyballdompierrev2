@@ -24,15 +24,17 @@ export async function checkSheets() {
       if (!r.score) add(tab, i, "Score manquant");
       else if (isTournoi(r)) { // tournoi jeunes : le « score » est un classement (1er, 2ème…)
         if (!/^\d+\s*(er|ère|re|e|ème|eme)\b/i.test(r.score.trim())) add(tab, i, `Classement du tournoi illisible : « ${r.score} » (ex. 1er, 2ème)`);
-      } else if (!scoreOf(r)) add(tab, i, `Score illisible : « ${r.score} » (format attendu : 3-1, notre équipe en premier)`);
+      } 
+      else if (!scoreOf(r)) add(tab, i, `Score illisible : « ${r.score} » (format attendu : 3-1, notre équipe en premier)`);
     } else {
-      if (!hasTime(r.heure)) add(tab, i, "Heure manquante ou illisible (ex. 20h00)");
+      if (!hasTime(r.heure) && !isTournoi(r)) add(tab, i, "Heure manquante ou illisible (ex. 20h00)");
       if (d && d < today) add(tab, i, "Match déjà passé : à retirer de « matchs_avenir »", "info");
     }
   });
 
   const [resultats, formulaire, avenir, actus, events, joueurs, galerie] = await Promise.all(
-    ["resultats", "reponses_resultats", "matchs_avenir", "actualites", "evenements", "joueurs", "galerie"].map(getSheet));
+    ["resultats", "reponses_resultats", "matchs_avenir", "actualites", "evenements", "joueurs", "galerie"].map(name => getSheet(name))
+  );
   matchRows("resultats", resultats, true); matchRows("reponses_resultats", formulaire, true); matchRows("matchs_avenir", avenir, false);
 
   // Doublons de résultats (supprimés automatiquement sur le site et pour les notifications)

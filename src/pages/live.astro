@@ -114,7 +114,7 @@ const badge = "text-[clamp(.85rem,2.3cqw,1.9rem)] rounded bg-rose-600 px-[1cqw] 
     load(lives[0]);
     if (lives.length > 1) thumbs(lives);
 
-    const start = () => { if (!timer) timer = setInterval(score, 10000); };
+    const start = () => { if (!timer) timer = setInterval(score, 15000); };
     const stop = () => { clearInterval(timer); timer = null; };
     document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else { score(); start(); } });
     start();

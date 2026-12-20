@@ -4,7 +4,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-club: #198754;
+  --color-club: #157347;
   --color-club-dark: #0b3d2a;
   --color-club-light: #e9f5ef;
   --color-gold: #fbbf24;

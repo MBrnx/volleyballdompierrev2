@@ -29,7 +29,7 @@ const ld = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.onesignal.com https://api.onesignal.com https://cloud.umami.is https://www.googletagmanager.com; connect-src 'self' https://ytb-vbd.wild-rice-d0a1.workers.dev https://onesignal.com https://*.onesignal.com https://cloud.umami.is https://api-gateway.umami.dev https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://*.onesignal.com; font-src 'self' data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.google.com https://*.onesignal.com; worker-src 'self'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.onesignal.com https://api.onesignal.com https://cloud.umami.is https://www.googletagmanager.com; connect-src 'self' https://ytb-vbd.wild-rice-d0a1.workers.dev https://onesignal.com https://*.onesignal.com https://cloud.umami.is https://gateway.umami.is https://api-gateway.umami.dev https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://*.onesignal.com; font-src 'self' data:; frame-src https://www.youtube-nocookie.com https://www.google.com https://*.onesignal.com; worker-src 'self'; base-uri 'self'">
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -38,6 +38,8 @@ const ld = {
     <meta name="theme-color" content="#0b3d2a" />
     <link rel="apple-touch-icon" href={u("/icons/apple-touch-icon.png")} />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Volley Dompierre" />
     <script is:inline>
       // Thème appliqué avant l'affichage (évite le flash blanc) : choix mémorisé, sinon réglage du téléphone/PC
@@ -58,9 +60,9 @@ const ld = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="google-site-verification" content="5ImnB3kuCoSG5LMc7_PqISz09_D3XsYKzDRHv4BIJjQ" />
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
-    <script defer src="https://cloud.umami.is/script.js" data-website-id="2e96f38a-bb0a-408f-bbbc-8419c2601b52"></script>
+    {!preview && <script defer src="https://cloud.umami.is/script.js" data-website-id="2e96f38a-bb0a-408f-bbbc-8419c2601b52"></script>}
   </head>
-  <body class="min-h-screen" data-sw={u("/sw.js")}>
+  <body class="min-h-screen" data-sw={u("/sw.js")} data-preview={preview ? "1" : undefined}>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-slate-900">Aller au contenu</a>
     <Navbar />
     <LiveBanner />
@@ -81,24 +83,31 @@ const ld = {
 
     <script is:inline>
       if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register(document.body.dataset.sw));
-      const GA = "G-7SFZM9TDFM";
-      function loadGA() {
-        if (window.__ga) return; window.__ga = true;
-        const s = document.createElement("script"); s.async = true;
-        s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA; document.head.appendChild(s);
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function () { dataLayer.push(arguments); };
-        gtag("js", new Date()); gtag("config", GA);
-      }
+        const GA = "G-7SFZM9TDFM";
+        function loadGA() {
+          if (window.__ga || document.body.dataset.preview === "1") return; window.__ga = true;
+          const s = document.createElement("script"); s.async = true;
+          s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA; document.head.appendChild(s);
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { dataLayer.push(arguments); };
+          gtag("js", new Date()); gtag("config", GA);
+        }
       const consent = document.cookie.split("; ").find(r => r.startsWith("cookie_consent="))?.split("=")[1];
       if (consent === "accepted") loadGA();
       else if (!consent) document.getElementById("consent").classList.remove("hidden");
       function setConsent(v) {
-        document.cookie = `cookie_consent=${v};max-age=${180 * 86400};path=/;SameSite=Lax`;
+        document.cookie = `cookie_consent=${v};max-age=${180 * 86400};path=/;SameSite=Lax;Secure`;
         document.getElementById("consent").classList.add("hidden");
         if (v === "accepted") loadGA();
       }
-      function resetConsent() { document.cookie = "cookie_consent=;max-age=0;path=/"; location.reload(); }
-    </script>
+      function resetConsent() {
+        document.cookie.split("; ").map(c => c.split("=")[0]).filter(n => n.startsWith("_ga")).forEach(n => {
+          document.cookie = `${n}=;max-age=0;path=/`;
+          document.cookie = `${n}=;max-age=0;path=/;domain=${location.hostname}`;
+          document.cookie = `${n}=;max-age=0;path=/;domain=.${location.hostname.split(".").slice(-2).join(".")}`;
+        });
+        document.cookie = "cookie_consent=;max-age=0;path=/"; location.reload();
+      }
+      </script>
   </body>
 </html>

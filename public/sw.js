@@ -6,7 +6,7 @@ const CACHE = "vbd-v2"; // changer ce nom purge les anciens caches chez les visi
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
-  caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+  caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith("vbd-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
 
 self.addEventListener("fetch", e => {

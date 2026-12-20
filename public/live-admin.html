@@ -122,10 +122,11 @@
     $("away-input").value = DEFAULT_AWAY;
     $("disp-away-title").textContent = DEFAULT_AWAY;
     $("sets-summary-input").value = "0 - 0";
-    $("current-set-input").value = "1";
+        $("current-set-input").value = "1";
   }
 
   async function loadTeamData() {
+    clearTimeout(sendTimer);
     // Toujours repartir de zéro : évite d'écraser une équipe avec les scores d'une autre
     resetToEmptyState();
 

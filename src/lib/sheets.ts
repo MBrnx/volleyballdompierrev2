@@ -2,6 +2,7 @@ import { CAL_TEAMS } from "../data/teams";
 const SHEET_ID = "1wtpLYneJyQFe4-o90XLFzhWs2oXaWi6vhUMq55__d6o";
 const memo = new Map<string, Promise<Row[]>>();
 export type Row = Record<string, string>;
+const ESSENTIELS = new Set(["matchs_avenir", "resultats", "joueurs", "actualites", "evenements"]);
 
 // Secours si opensheet.elk.sh est en panne : lecture directe de l'export CSV de Google Sheets
 async function viaGoogle(sheetId: string, name: string): Promise<Row[]> {
@@ -30,7 +31,10 @@ export function getSheet(name: string, sheetId: string = SHEET_ID): Promise<Row[
       for (let i = 0; i < 3; i++) {
         try {
           const r = await fetch(`https://opensheet.elk.sh/${sheetId}/${name}`);
-          if (r.status >= 400 && r.status < 500 && r.status !== 429) { console.warn(`[sheets] ${name} introuvable (HTTP ${r.status})`); return []; }
+          if (r.status >= 400 && r.status < 500 && r.status !== 429) {
+            if ((globalThis as any).process?.env?.CI && sheetId === SHEET_ID && ESSENTIELS.has(name)) throw new Error(`onglet « ${name} » introuvable (HTTP ${r.status})`);
+            console.warn(`[sheets] ${name} introuvable (HTTP ${r.status})`); return [];
+          }
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           const d = await r.json();
           return Array.isArray(d) ? d : [];
@@ -53,7 +57,8 @@ export function parseDate(s?: string): Date | null {
   if (!s) return null;
   const t = s.trim();
   if (t.includes("/")) {
-    const [d, m, y] = t.split("/").map(Number);
+    const [d, m, y0] = t.split("/").map(Number);
+    const y = y0 < 100 ? 2000 + y0 : y0;
     const date = new Date(y, m - 1, d);
     return isNaN(+date) ? null : date;
   }

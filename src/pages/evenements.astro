@@ -133,7 +133,7 @@ const tabs = [["avenir", "Matchs à venir"], ["resultats", "Résultats"], ["even
 
   function tab(id: string) {
     $$("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== id));
-    $$(".tab").forEach(b => { const on = b.dataset.tab === id; b.classList.toggle("bg-club", on); b.classList.toggle("text-white", on); b.classList.toggle("text-club", !on); });
+    $$(".tab").forEach(b => { const on = b.dataset.tab === id; b.setAttribute("aria-selected", String(on)); b.classList.toggle("bg-club", on); b.classList.toggle("text-white", on); b.classList.toggle("text-club", !on); });
     const f = id === "avenir" || id === "resultats";
     filters.classList.toggle("hidden", !f);
     document.getElementById("subscribe")!.classList.toggle("hidden", id === "classement");
