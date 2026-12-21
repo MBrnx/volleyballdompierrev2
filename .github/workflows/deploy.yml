@@ -1,7 +1,7 @@
 name: Déploiement
 on:
   push: { branches: [main] }
-  schedule: [{ cron: "*/30 * * * *" }]   # reconstruit le site toutes les 30 min (données Google Sheets à jour)
+  schedule: [{ cron: "*/30 * * * *"}]   # reconstruit le site toutes les 30 min (données Google Sheets à jour)
   workflow_dispatch: {}
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: false }
@@ -39,3 +39,12 @@ jobs:
     steps:
       - id: d
         uses: actions/deploy-pages@v4
+
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions: { actions: write }
+    steps:
+      - run: |
+          curl -fsS -X PUT -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/enable"
+        env: { GH_TOKEN: "${{ github.token }}" }
