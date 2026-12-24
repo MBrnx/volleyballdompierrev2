@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
 
 /* Mode sombre piloté par la classe .dark sur <html> */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -8,35 +9,51 @@
   --color-club-dark: #0b3d2a;
   --color-club-light: #e9f5ef;
   --color-gold: #fbbf24;
+  --color-poster: #22a04e;
+  --color-ink: #101010;
   --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Angles nets comme sur l'affiche : s'applique à tout le site */
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.375rem;
 }
 
 html,body {touch-action: manipulation;}
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body { @apply bg-slate-50 text-slate-800 antialiased; }
-h1, h2, h3 { font-family: "Archivo Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif; }
+h1, h2, h3, h4 { font-family: var(--font-display); }
 
-/* ---- Mode sombre : on inverse l'échelle de gris, tout le site suit sans toucher aux pages ---- */
+/* ---- Style « affiche » ---- */
+h1, h2 { font-stretch: 75%; text-transform: uppercase; }
+main h1 { font-size: clamp(2.5rem, 9vw, 4.5rem); line-height: .95; font-weight: 900; }
+main h1::after { content: ""; display: block; width: 3.5rem; height: 5px; margin-top: .75rem; background: var(--color-poster); }
+main h1.text-center::after { margin-inline: auto; }
+body > header { background: var(--color-club-dark); border-bottom: 4px solid var(--color-poster); }
+body > footer { background: var(--color-club-dark); border-top: 4px solid var(--color-poster); }
+:focus-visible { outline: 3px solid var(--color-poster); outline-offset: 2px; }
+
+/* ---- Mode sombre : on inverse l'échelle de gris ---- */
 html.dark {
   color-scheme: dark;
-  --color-slate-50: #07120d;  --color-slate-100: #13261d; --color-slate-200: #1f3a2d;
-  --color-slate-300: #2d4b3c; --color-slate-400: #7f9a8b; --color-slate-500: #9fb5a8;
-  --color-slate-600: #b9cbc0; --color-slate-700: #d2e0d8; --color-slate-800: #e6efe9;
-  --color-club-light: #12331f;
+  --color-slate-50: #101010;  --color-slate-100: #262a27; --color-slate-200: #353b37;
+  --color-slate-300: #4a524d; --color-slate-400: #8d968f; --color-slate-500: #aab3ac;
+  --color-slate-600: #c4cbc6; --color-slate-700: #dadfdb; --color-slate-800: #eef1ef;
+  --color-club-light: #15301f;
 }
-.dark .bg-white { background-color: #0f2219; }
+.dark .bg-white { background-color: #1a1d1b; }
 .dark .text-club { color: #4ade80; }
 .dark .bg-amber-100 { background-color: #3b2a07; }
 .dark .text-amber-700 { color: #fbbf24; }
 .dark .bg-gold { color: #0b3d2a; }
 
+html.dark body > header, html.dark body > footer { background: #000; }
+
+/* Transition entre les pages, en CSS seul (les scripts ne sont pas touchés) */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
-
-/* Filet de sécurité : aucune page ne doit pouvoir glisser horizontalement */
-html { overflow-x: clip; }
 
 /* Bandeau « en direct » : texte défilant quand il est trop long */
 .vbd-marquee { display: inline-block; padding-left: 100%; animation: vbd-marquee 18s linear infinite; }
@@ -47,6 +64,3 @@ html { overflow-x: clip; }
 #box.is-fs { position: fixed; inset: 0; z-index: 100; width: 100vw; height: 100dvh; border-radius: 0; }
 #box.is-fs, #box:fullscreen, #box:-webkit-full-screen { aspect-ratio: auto !important; border-radius: 0 !important; }
 #box:fullscreen, #box:-webkit-full-screen { width: 100vw; height: 100vh; }
-
-/* Titres en Archivo (police des affiches du club) */
-h1, h2, h3, h4 { font-family: var(--font-display); }
