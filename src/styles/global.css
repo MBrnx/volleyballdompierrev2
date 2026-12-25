@@ -13,9 +13,9 @@
   --color-ink: #101010;
   --font-display: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  /* Angles nets comme sur l'affiche : s'applique à tout le site */
-  --radius-xl: 0.25rem;
-  --radius-2xl: 0.375rem;
+  /* Angles adoucis sur tout le site */
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
 }
 
 html,body {touch-action: manipulation;}
@@ -23,11 +23,21 @@ html { scroll-behavior: smooth; overflow-x: clip; }
 body { @apply bg-slate-50 text-slate-800 antialiased; }
 h1, h2, h3, h4 { font-family: var(--font-display); }
 
-/* ---- Style « affiche » ---- */
-h1, h2 { font-stretch: 75%; text-transform: uppercase; }
-main h1 { font-size: clamp(2.5rem, 9vw, 4.5rem); line-height: .95; font-weight: 900; }
-main h1::after { content: ""; display: block; width: 3.5rem; height: 5px; margin-top: .75rem; background: var(--color-poster); }
+/* ---- Titres : minuscules, à peine resserrés ---- */
+h1, h2 { font-stretch: 90%; font-weight: 800; letter-spacing: -0.01em; }
+.font-black { font-weight: 800; }
+main h1 { font-size: clamp(2.25rem, 7vw, 3.5rem); line-height: 1.05; }
+main h1::after { content: ""; display: block; width: 3.5rem; height: 5px; border-radius: 9999px; margin-top: .75rem; background: var(--color-poster); }
 main h1.text-center::after { margin-inline: auto; }
+
+/* ---- Boutons et menu en pastille ---- */
+body :is(a, button):is(.bg-gold, .bg-club, .bg-red-600, .border-2),
+body > header :is(nav a, button) { border-radius: 9999px; }
+body > header #menu a { border-radius: .75rem; }
+/* Étiquettes, programme, équipes et bloc palmarès */
+main span:is(.border-2, .bg-gold, .bg-club, .bg-red-600):not(.w-12) { border-radius: 9999px; }
+main :is(article.bg-white, a.bg-ink, section.bg-club-dark) { border-radius: 1rem; overflow: hidden; }
+
 body > header { background: var(--color-club-dark); border-bottom: 4px solid var(--color-poster); }
 body > footer { background: var(--color-club-dark); border-top: 4px solid var(--color-poster); }
 :focus-visible { outline: 3px solid var(--color-poster); outline-offset: 2px; }
