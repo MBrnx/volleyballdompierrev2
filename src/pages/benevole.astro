@@ -1,0 +1,24 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+const mail = (sujet: string) => "mailto:contact@volleyballdompierre.fr?subject=" + encodeURIComponent(sujet);
+const roles = [
+  ["Bénévole", "Aidez lors des matchs à domicile, des tournois jeunes et des événements du club, selon vos disponibilités.", "Devenir bénévole"],
+  ["Arbitre", "Vous aimez les règles du jeu ? Contactez-nous pour savoir comment arbitrer et quelle formation suivre.", "Devenir arbitre"],
+];
+---
+<Layout title="Devenir bénévole ou arbitre" description="Rejoignez les bénévoles et arbitres du club de volley de Dompierre-sur-Helpe.">
+  <main id="main" class="mx-auto max-w-4xl px-4 py-12">
+    <h1 class="text-center">Donner un coup de main</h1>
+    <p class="mx-auto mt-6 max-w-2xl text-center text-lg text-slate-600">Joueur, parent ou supporter : le club a besoin de vous, même quelques heures.</p>
+    <div class="mt-10 grid gap-4 md:grid-cols-2">
+      {roles.map(([titre, texte, bouton]) => (
+        <section class="flex flex-col rounded-2xl border-t-4 border-club bg-white p-6 shadow-sm">
+          <h2 class="text-3xl font-black">{titre}</h2>
+          <p class="mt-3 flex-1 text-slate-600">{texte}</p>
+          <a href={mail(bouton)} class="mt-6 bg-club px-5 py-3 text-center font-bold text-white hover:bg-club-dark">{bouton}</a>
+        </section>
+      ))}
+    </div>
+  </main>
+</Layout>

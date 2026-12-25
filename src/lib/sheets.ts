@@ -98,15 +98,20 @@ export async function getResults(sheetId: string = SHEET_ID): Promise<Row[]> {
 }
 
 export function scoreOf(r: Row): [number, number] | null {
-  const p = (r.score || "").replace(/[−–—]/g, "-").replace(/[/:]/g, "-").replace(/\s+/g, "").split("-").map(Number);
-  return p.length === 2 && !p.some(isNaN) ? [p[0], p[1]] : null;
+  const m = /^\s*(\d+)\s*[-−–—\/:]\s*(\d+)/.exec(r.score || "");
+  return m ? [+m[1], +m[2]] : null;
 }
-const isClub = (n?: string) => CAL_TEAMS.some(t => t[1].toLowerCase() === (n || "").trim().toLowerCase());
 
-// "V" ou "D" du point de vue du club (null si score illisible ou match entre deux équipes du club)
+const isClub = (n?: string) => /dompierre|minimes|benjamin|cadet|poussin/i.test(n || "");
+
+// "V" ou "D" du point de vue du club
 export function outcome(r: Row): "V" | "D" | null {
-  const p = scoreOf(r); const l = isClub(r.equipe), a = isClub(r.adversaire);
-  if (!p || l === a) return null;
+  const l = isClub(r.equipe), a = isClub(r.adversaire);
+  if (!l && !a) return null; // derby : résultat vu par la première équipe, qui reçoit
+  const texte = `${r.equipe} ${r.score}`;
+  if (/forfait/i.test(texte)) return /forfait\s+dompierre/i.test(texte) ? "D" : "V";
+  const p = scoreOf(r);
+  if (!p) return null;
   const [us, them] = l ? p : [p[1], p[0]];
   return us > them ? "V" : "D";
 }
@@ -119,9 +124,10 @@ export function teamForm(results: Row[], team: string, n = 5) {
     .map(x => { const left = (x.r.equipe || "").trim() === team; const [us, them] = left ? x.p! : [x.p![1], x.p![0]]; return { win: us > them, label: `${x.r.equipe} ${x.r.score} ${x.r.adversaire}` }; });
 }
 
-// Résultat d'un tournoi jeunes : adversaire « Tournoi », score = classement (« 1er - », « 2ème - »…)
-export const isTournoi = (r: Row) => /^tournoi/i.test((r.adversaire || "").trim()) || /^tournoi/i.test((r.equipe || "").trim());
+export const isTournoi = (r: Row) => /^tournoi/i.test((r.adversaire || "").trim()) || /^tournoi/i.test((r.equipe || "").trim()) || /^\s*\d+\s*(er|ère|re|ème|eme)\b/i.test(r.score || "");
 export const cleanScore = (s?: string) => (s || "").replace(/\s*[-–—]\s*$/, "").trim();
 
-// Heure sans les secondes : « 10:30:00 » → « 10:30 », « 9h » → « 9:00 »
+// Heure sans les secondes : « 10:30:00 » → « 10:30 »
 export const heure = (h?: string) => { const m = /(\d{1,2})\s*[h:]\s*(\d{2})?/i.exec(h || ""); return m ? `${+m[1]}:${m[2] || "00"}` : (h || "").trim(); };
+
+export const slugMatch = (r: Row) => matchKey(r).replace(/[| ]+/g, "-");
