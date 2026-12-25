@@ -1,11 +1,11 @@
 ---
 import { u } from "../lib/url";
 import Layout from "../layouts/Layout.astro";
-import { getSheet, getResults, parseDate, isTournoi, cleanScore, heure } from "../lib/sheets";
 import { getClassement } from "../lib/ufolep";
 import { nom } from "../data/noms";
 import { linkify, icsHref } from "../lib/text";
 import { CAL_TEAMS } from "../data/teams";
+import { getSheet, getResults, parseDate, isTournoi, cleanScore, heure, slugMatch } from "../lib/sheets";
 
 // (filtres d'équipes : voir CAL_TEAMS dans src/data/teams.ts)
 const ADULTES = [["Classement_Excellence", "Excellence masculine"], ["Classement_Excellence_F", "Excellence féminine"], ["Classement_Prom_Excellence", "Promotion Excellence masc."], ["Classement_Honneur", "Honneur masculin"], ["Classement_Honneur_F", "Honneur féminin"], ["Classement_Avesnois", "Avesnois"]];
@@ -84,6 +84,7 @@ const tabs = [["avenir", "Matchs à venir"], ["resultats", "Résultats"], ["even
                       <p class="mt-1 text-sm text-slate-500">{heure(r.heure)} {r.matchs && <em>— {r.matchs}</em>} · {r.lieu}
                       {r.d && <a href={icsHref(r, r.d)} download="match.ics" class="ml-2 text-club hover:underline">📅 Ajouter à l'agenda</a>}</p>
                   ) : r.resume && <p class="mt-1 text-sm text-slate-600">{r.resume}</p>}
+                  <a href={u(`/match/${slugMatch(r)}.html`)} class="mt-2 inline-block text-sm font-semibold text-club hover:underline">Fiche et partage</a>
                 </article>
               ))}
             </div>
@@ -128,8 +129,27 @@ const tabs = [["avenir", "Matchs à venir"], ["resultats", "Résultats"], ["even
     $$("[data-group]").forEach(g => g.classList.toggle("hidden", !g.querySelector(".match:not(.hidden)")));
     $$("[data-empty]").forEach(e => e.classList.toggle("hidden", !!e.closest("[data-panel]")!.querySelector(".match:not(.hidden)")));
   }
-  $$("input.team, input[name=lieu]").forEach(i => i.addEventListener("change", filter));
-  document.getElementById("reset")!.addEventListener("click", () => { $$<HTMLInputElement>("input.team").forEach(i => (i.checked = false)); (document.querySelector("input[name=lieu][value=tous]") as HTMLInputElement).checked = true; filter(); });
+  const KEY = "vbd-filtres";
+  function save() {
+    const teams = $$<HTMLInputElement>("input.team:checked").map(i => i.value);
+    const lieu = document.querySelector<HTMLInputElement>("input[name=lieu]:checked")?.value ?? "tous";
+    try { localStorage.setItem(KEY, JSON.stringify({ teams, lieu })); } catch {}
+  }
+  $$("input.team, input[name=lieu]").forEach(i => i.addEventListener("change", () => { filter(); save(); }));
+  document.getElementById("reset")!.addEventListener("click", () => {
+    $$<HTMLInputElement>("input.team").forEach(i => (i.checked = false));
+    (document.querySelector("input[name=lieu][value=tous]") as HTMLInputElement).checked = true;
+    filter(); save();
+  });
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (s) {
+      $$<HTMLInputElement>("input.team").forEach(i => (i.checked = s.teams.includes(i.value)));
+      $$<HTMLInputElement>("input[name=lieu]").forEach(i => (i.checked = i.value === s.lieu));
+      filter();
+      if (s.teams.length || s.lieu !== "tous") (filters as HTMLDetailsElement).open = true;
+    }
+  } catch {}
 
   function tab(id: string) {
     $$("[data-panel]").forEach(p => p.classList.toggle("hidden", p.dataset.panel !== id));
@@ -139,6 +159,7 @@ const tabs = [["avenir", "Matchs à venir"], ["resultats", "Résultats"], ["even
     document.getElementById("subscribe")!.classList.toggle("hidden", id === "classement");
     history.replaceState(null, "", "#" + id);
   }
+
   $$(".tab").forEach(b => b.addEventListener("click", () => tab(b.dataset.tab!)));
   const h = location.hash.slice(1);
   tab(["avenir", "resultats", "evenements", "classement"].includes(h) ? h : "avenir");

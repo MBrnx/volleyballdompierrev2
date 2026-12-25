@@ -1,0 +1,118 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { u } from "../../lib/url";
+import { getSheet, getResults, slugMatch, parseDate, cleanScore, isTournoi, type Row } from "../../lib/sheets";
+import { fmtTime } from "../../lib/affiche";
+import { nom } from "../../data/noms";
+import { LIVE_TEAMS, SENIORS } from "../../data/teams";
+
+export async function getStaticPaths() {
+  const matchs = new Map<string, Row>();
+  for (const r of [...(await getSheet("matchs_avenir")), ...(await getResults())]) {
+    if (!r.equipe || !r.adversaire) continue;
+    const slug = slugMatch(r);
+    matchs.set(slug, { ...matchs.get(slug), ...r });
+  }
+  return [...matchs].map(([slug, m]) => ({ params: { slug }, props: { m } }));
+}
+
+const { m } = Astro.props;
+const memeEquipe = (t: string) => [m.equipe, m.adversaire].some(x => x.trim().toLowerCase() === t.toLowerCase());
+const live = LIVE_TEAMS.find(l => l.actif && memeEquipe(l.team));
+const lienLive = !m.score && live ? live.url : "";
+const senior = SENIORS.find(s => memeEquipe(s.team));
+const photo = u(`/images/${senior?.img ?? "salle_volley.webp"}`);
+const domicile = (m.lieu || "").toLowerCase().includes("dompierre");
+const d = parseDate(m.date);
+const jour = d ? d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : m.date;
+const titre = `${m.equipe} – ${nom(m.adversaire)}`;
+const infos = [jour, fmtTime(m.heure), m.lieu].filter(Boolean).join(" · ");
+const data = {
+  photo, domicile, jour, equipe: m.equipe, adversaire: nom(m.adversaire), lieu: m.lieu || "",
+  heure: fmtTime(m.heure), score: m.score ? cleanScore(m.score) : "",
+  liaison: isTournoi(m) ? "" : domicile ? "contre" : "à", live: lienLive,
+};
+---
+<Layout title={titre} description={infos} image={`/images/${senior?.img ?? "salle_volley.webp"}`}>
+  <main id="main" class="mx-auto max-w-md px-4 py-8">
+    <h1 class="sr-only">{titre}</h1>
+    <p class="sr-only">{infos}{m.score ? ` · Score : ${cleanScore(m.score)}` : ""}</p>
+    <canvas id="affiche" width="1080" height="1920" data-affiche={JSON.stringify(data)} role="img" aria-label={`Affiche : ${titre}, ${infos}`} class="w-full rounded-2xl bg-ink shadow-2xl"></canvas>
+
+    <div class="mt-5 grid grid-cols-2 gap-3 text-center font-bold">
+      <button id="partager" disabled class="col-span-2 bg-club px-4 py-3 text-white disabled:opacity-40">Partager l'affiche</button>
+      <button id="telecharger" disabled class="border-2 border-club px-4 py-3 text-club disabled:opacity-40">Télécharger</button>
+      <button id="copier" class="border-2 border-club px-4 py-3 text-club">Copier le lien</button>
+        {lienLive && <a href={lienLive} target="_blank" rel="noopener" class="col-span-2 bg-red-600 px-4 py-3 text-white">Chaîne YouTube de l'équipe</a>}
+    </div>
+    <p class="mt-6 text-center"><a href={u("/evenements.html")} class="font-semibold text-club underline">Tous les matchs</a></p>
+  </main>
+</Layout>
+
+<script>
+  const cv = document.getElementById("affiche") as HTMLCanvasElement;
+  const c = cv.getContext("2d")!;
+  const m = JSON.parse(cv.dataset.affiche!);
+  const partager = document.getElementById("partager") as HTMLButtonElement;
+  const telecharger = document.getElementById("telecharger") as HTMLButtonElement;
+  const copier = document.getElementById("copier")!;
+  let fichier: File;
+
+  const font = (s: number) => `condensed 900 ${s}px "Archivo Variable", Arial, sans-serif`;
+  function texte(t: string, y: number, taille: number, couleur = "#fff") {
+    c.font = font(taille);
+    while (taille > 24 && c.measureText(t).width > 960) c.font = font(--taille);
+    c.fillStyle = couleur; c.textAlign = "center"; c.fillText(t, 540, y);
+  }
+
+  function dessiner(img: HTMLImageElement | null) {
+    c.fillStyle = "#101010"; c.fillRect(0, 0, 1080, 1920);
+    if (img) {
+      const k = Math.max(1080 / img.width, 730 / img.height), w = 1080 / k, h = 730 / k;
+      c.drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 0, 400, 1080, 730);
+      c.globalCompositeOperation = "saturation"; c.fillStyle = "#000"; c.fillRect(0, 400, 1080, 730);
+      c.globalCompositeOperation = "source-over";
+    }
+    c.fillStyle = "#22a04e"; c.fillRect(0, 392, 1080, 8); c.fillRect(0, 1130, 1080, 8);
+
+    texte(m.score ? "RÉSULTAT" : "JOUR DE MATCH", 240, 140);
+    c.fillStyle = m.domicile ? "#22a04e" : "#fff"; c.fillRect(380, 285, 320, 70);
+    texte(m.domicile ? "DOMICILE" : "EXTÉRIEUR", 335, 44, "#101010");
+
+    texte(m.equipe.toUpperCase(), 1255, 96);
+    if (m.score) texte(m.score, 1395, 130, "#fbbf24");
+    else texte(m.liaison.toUpperCase(), 1345, 56, "#22a04e");
+    texte(m.adversaire.toUpperCase(), 1475, 96);
+
+    texte(m.jour.toUpperCase(), 1575, 52);
+    if (!m.score && m.heure) texte(m.heure, 1690, 120, "#fbbf24");
+    texte(m.lieu, 1750, 40, "#c4cbc6");
+    texte("FRL - VOLLEY BALL DOMPIERRE SUR HELPE", 1840, 34, "#22a04e");
+  }
+
+  const image = new Promise<HTMLImageElement | null>(res => {
+    const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = m.photo;
+  });
+  Promise.all([image, document.fonts.load(font(100)).catch(() => [])]).then(([img]) => {
+    dessiner(img);
+    cv.toBlob(b => {
+      if (!b) return;
+      fichier = new File([b], "match-dompierre.png", { type: "image/png" });
+      partager.disabled = telecharger.disabled = false;
+    });
+  });
+
+  const enregistrer = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(fichier); a.download = fichier.name; a.click();
+  };
+  telecharger.addEventListener("click", enregistrer);
+  partager.addEventListener("click", async () => {
+    const data = { files: [fichier], text: [m.live && `Chaîne YouTube : ${m.live}`, location.href].filter(Boolean).join("\n") };
+    if (navigator.canShare?.(data)) { try { await navigator.share(data); } catch {} }
+    else enregistrer();
+  });
+  copier.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); copier.textContent = "Lien copié"; } catch {}
+  });
+</script>

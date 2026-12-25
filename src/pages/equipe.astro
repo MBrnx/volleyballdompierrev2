@@ -2,10 +2,27 @@
 import { u, abs } from "../lib/url";
 import Layout from "../layouts/Layout.astro";
 import { SENIORS, JEUNES, BUREAU } from "../data/teams";
+import { existsSync } from "node:fs";
+const photoSeniors = existsSync("public/images/histoire/seniors-masculins.webp");
 ---
 <Layout title="Équipes & Bureau" description="Les équipes jeunes et seniors du club de volley de Dompierre-sur-Helpe et les membres du bureau.">
   <main id="main" class="mx-auto max-w-6xl space-y-16 px-4 py-12">
     <h1 class="text-center text-4xl font-extrabold tracking-tight">Équipes & Bureau</h1>
+
+    {photoSeniors && (
+      <figure class="mx-auto max-w-2xl">
+        <img
+          src={u("/images/histoire/seniors-masculins.webp")}
+          alt="Les seniors masculins réunis"
+          data-zoom
+          class="h-auto w-full cursor-zoom-in rounded-2xl"
+        />
+        <figcaption class="mt-2 text-center text-sm text-slate-500">
+          Les seniors masculins, toutes équipes réunies
+        </figcaption>
+      </figure>
+    )}
+
 
     <section>
       <h2 class="mb-6 text-2xl font-bold text-club">Équipes seniors</h2>

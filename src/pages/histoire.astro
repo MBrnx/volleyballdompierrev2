@@ -1,16 +1,36 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { existsSync } from "node:fs";
+import { u } from "../lib/url";
+
 const card = "rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-100";
-const chiffres = [["6", "titres de champion de France"], ["10", "médailles d'argent"], ["7", "médailles de bronze"], ["5", "quatrièmes places"]];
+const chiffres = [
+  ["6", "titres de champion de France"],
+  ["10", "médailles d'argent"],
+  ["7", "médailles de bronze"],
+  ["5", "quatrièmes places"],
+];
 const palmares = [
-  { titre: "Masculins", sous: "18 phases finales", lignes: [
-    ["🥇 Champions de France", "1992, 1995, 2024 (division Honneur, à Feignies)"],
-    ["🥈 Vice-champions de France", "1994, 2005, 2007, 2008, 2012, 2022 (Tarn), 2026 (Angoulême)"],
-    ["🥉 3es", "2003, 2009, 2011, 2014, 2016"], ["4es", "2010, 2013, 2018"]] },
-  { titre: "Féminines", sous: "10 phases finales", lignes: [
-    ["🥇 Championnes de France", "1985, 1987, 1997"],
-    ["🥈 Vice-championnes de France", "1984, 2019 (Saint-Ay), 2025 (Saint-Doulchard)"],
-    ["🥉 3es", "2022 (Tarn), 2023 (Bar-le-Duc)"], ["4es", "1988, 1998"]] },
+  {
+    titre: "Masculins",
+    sous: "18 phases finales",
+    lignes: [
+      ["🥇 Champions de France", "1992, 1995, 2024 (division Honneur, à Feignies)"],
+      ["🥈 Vice-champions de France", "1994, 2005, 2007, 2008, 2012, 2022 (Tarn), 2026 (Angoulême)"],
+      ["🥉 3es", "2003, 2009, 2011, 2014, 2016"],
+      ["4es", "2010, 2013, 2018"],
+    ],
+  },
+  {
+    titre: "Féminines",
+    sous: "10 phases finales",
+    lignes: [
+      ["🥇 Championnes de France", "1985, 1987, 1997"],
+      ["🥈 Vice-championnes de France", "1984, 2019 (Saint-Ay), 2025 (Saint-Doulchard)"],
+      ["🥉 3es", "2022 (Tarn), 2023 (Bar-le-Duc)"],
+      ["4es", "1988, 1998"],
+    ],
+  },
 ];
 const jeunes = [
   ["2024", "Maïleen, Julie, Tom, Rémi et Lucas sélectionnés pour les nationaux jeunes UFOLEP à Villefranche-de-Rouergue (2 finales et 2 petites finales)."],
@@ -18,37 +38,107 @@ const jeunes = [
   ["2025", "Nos benjamins Enzo, Lola, Sarah et Arthur champions du Nord."],
   ["2026", "Aux coupes nationales jeunes de Templeuve, nos jeunes sélectionnés contribuent à la victoire du Nord dans le Trophée Jean Fleurisson."],
 ];
+
+const hasPremiereEquipe = existsSync("public/images/histoire/premiere-equipe.webp");
+const hasMasculins1992 = existsSync("public/images/histoire/masculins-1992.webp");
+
+const frise = [
+  ["1966", "Fondation du club par Jean-Yves Lamarque"],
+  ["1985", "Premier titre de championnes de France"],
+  ["1987", "Les féminines de nouveau championnes"],
+  ["1992", "Premier titre de champions de France masculins"],
+  ["1995", "Deuxième titre masculin"],
+  ["1997", "Troisième titre féminin"],
+  ["2024", "Champions de France Honneur à Feignies"],
+  ["2025", "Trois jeunes du club champions de France"],
+  ["2026", "Les 60 ans du club, vice-champions à Angoulême"],
+];
 ---
 <Layout title="Histoire & Palmarès" description="Fondé en 1966, le club de volley de Dompierre-sur-Helpe compte 6 titres de champion de France seniors UFOLEP. Histoire, palmarès et jeunes à l'honneur.">
-  <main id="main" class="mx-auto max-w-4xl px-4 py-12">
+  <main id="main" data-zoomgroup class="mx-auto max-w-4xl px-4 py-12">
     <h1 class="text-center text-4xl font-extrabold tracking-tight">Histoire & Palmarès</h1>
 
     <section class={card + " mt-10"}>
-      <h2 class="text-2xl font-bold text-club">Histoire</h2>
-      <p class="mt-3 leading-relaxed text-slate-600">Le club est fondé le 18 janvier 1966 à Dompierre-sur-Helpe par Jean-Yves Lamarque, instituteur à l'école du village. Michel dit « Pépé » Lambet et Marcel Hilbert en deviennent rapidement les piliers à ses côtés.</p>
-      <p class="mt-3 leading-relaxed text-slate-600">Section volley du Foyer Rural Laïque, affiliée à l'UFOLEP, le club fête ses 60 ans en 2026. Il compte aujourd'hui plus de 100 licenciés, du baby volley aux seniors, et six équipes adultes engagées de l'Avesnois à l'Excellence.</p>
+      <div class={hasPremiereEquipe ? "grid items-center gap-6 md:grid-cols-2" : ""}>
+        <div>
+          <h2 class="text-2xl font-bold text-club">Histoire</h2>
+          <p class="mt-3 leading-relaxed text-slate-600">Le club est fondé le 18 janvier 1966 à Dompierre-sur-Helpe par Jean-Yves Lamarque, instituteur à l'école du village. Michel dit « Pépé » Lambet et Marcel Hilbert en deviennent rapidement les piliers à ses côtés.</p>
+          <p class="mt-3 leading-relaxed text-slate-600">Section volley du Foyer Rural Laïque, affiliée à l'UFOLEP, le club fête ses 60 ans en 2026. Il compte aujourd'hui plus de 100 licenciés, du baby volley aux seniors, et six équipes adultes engagées de l'Avesnois à l'Excellence.</p>
+        </div>
+        {hasPremiereEquipe && (
+          <figure>
+            <img
+              src={u("/images/histoire/premiere-equipe.webp")}
+              alt="L'une des premières équipes masculines du club"
+              loading="lazy"
+              data-zoom
+              class="h-auto w-full cursor-zoom-in rounded-xl"
+            />
+            <figcaption class="mt-2 text-center text-xs text-slate-500">L'une des premières équipes masculines du club</figcaption>
+          </figure>
+        )}
+      </div>
     </section>
+    
+    <h2 class="mt-14 text-2xl font-bold text-club">Depuis 1966</h2>
+    <ol class="mt-6 ml-2 space-y-6 border-l-4 border-club">
+      {frise.map(([an, fait]) => (
+        <li class="relative pl-6">
+          <span class="absolute -left-[10px] top-2 h-4 w-4 bg-gold"></span>
+          <p class="text-3xl font-black text-club">{an}</p>
+          <p>{fait}</p>
+        </li>
+      ))}
+    </ol>
 
     <h2 class="mt-14 text-2xl font-bold text-club">Palmarès national seniors</h2>
     <p class="mt-1 text-sm text-slate-500">Coupe nationale / critérium national UFOLEP. Depuis 1984, le club a disputé 28 phases finales nationales.</p>
     <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {chiffres.map(([n, l]) => <div class="rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-slate-100"><p class="text-3xl font-extrabold text-club">{n}</p><p class="text-xs uppercase tracking-wider text-slate-500">{l}</p></div>)}
+      {chiffres.map(([n, l]) => (
+        <div class="rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-slate-100">
+          <p class="text-3xl font-extrabold text-club">{n}</p>
+          <p class="text-xs uppercase tracking-wider text-slate-500">{l}</p>
+        </div>
+      ))}
     </div>
     <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
       {palmares.map(p => (
         <section class={card}>
           <h3 class="text-xl font-bold">{p.titre} <span class="text-sm font-normal text-slate-500">– {p.sous}</span></h3>
-          <dl class="mt-3 space-y-3 text-sm">{p.lignes.map(([t, d]) => <div><dt class="font-semibold">{t}</dt><dd class="text-slate-600">{d}</dd></div>)}</dl>
+          <dl class="mt-3 space-y-3 text-sm">
+            {p.lignes.map(([t, d]) => (
+              <div><dt class="font-semibold">{t}</dt><dd class="text-slate-600">{d}</dd></div>
+            ))}
+          </dl>
         </section>
       ))}
     </div>
-    <p class="mt-6 rounded-2xl bg-club-light p-5 text-sm leading-relaxed text-slate-700">En 1992 à Tergnier, Stéphane décroche l'or à 16 ans. Vingt-sept ans plus tard, en 2019 à Saint-Ay, Chloé, sa fille, remporte l'argent au même âge.</p>
+
+    <div class={hasMasculins1992 ? "mt-6 grid items-center gap-6 rounded-2xl bg-club-light p-5 md:grid-cols-2" : "mt-6 rounded-2xl bg-club-light p-5"}>
+      <p class="text-sm leading-relaxed text-slate-700">En 1992 à Tergnier, Stéphane décroche l'or à 16 ans. Vingt-sept ans plus tard, en 2019 à Saint-Ay, Chloé, sa fille, remporte l'argent au même âge.</p>
+      {hasMasculins1992 && (
+        <figure>
+          <img
+            src={u("/images/histoire/masculins-1992.webp")}
+            alt="L'équipe masculine au début des années 90"
+            loading="lazy"
+            data-zoom
+            class="h-auto w-full cursor-zoom-in rounded-xl"
+          />
+          <figcaption class="mt-2 text-center text-xs text-slate-600">L'équipe masculine au début des années 90</figcaption>
+        </figure>
+      )}
+    </div>
     <p class="mt-3 text-xs text-slate-500">Palmarès 1984-2019 établi par Jean-Yves Lamarque, fondateur du club en 1966.</p>
-    
+
     <h2 class="mt-14 text-2xl font-bold text-club">Nos jeunes à l'honneur</h2>
     <ul class="mt-4 space-y-3">
-      {jeunes.map(([a, t]) => <li class={card + " flex gap-4"}><strong class="text-club">{a}</strong><span class="text-slate-600">{t}</span></li>)}
+      {jeunes.map(([a, t]) => (
+        <li class={card + " flex gap-4"}>
+          <strong class="text-club">{a}</strong>
+          <span class="text-slate-600">{t}</span>
+        </li>
+      ))}
     </ul>
-    {/* Photos d'archives à ajouter ici quand elles seront transmises via le Drive */}
   </main>
 </Layout>
