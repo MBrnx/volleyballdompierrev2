@@ -11,6 +11,12 @@
   let list: HTMLImageElement[] = [], i = 0;
   const show = () => { img.src = list[i].currentSrc || list[i].src; img.alt = list[i].alt; prev.hidden = next.hidden = list.length < 2; };
   const step = (d: number) => { i = (i + d + list.length) % list.length; show(); };
+  // Clavier : les photos sont atteignables avec Tab et s'ouvrent avec Entrée ou Espace
+  document.querySelectorAll<HTMLImageElement>("img[data-zoom]").forEach(z => { z.tabIndex = 0; z.setAttribute("role", "button"); });
+  document.addEventListener("keydown", e => {
+    const t = e.target as HTMLElement;
+    if ((e.key === "Enter" || e.key === " ") && t.matches("img[data-zoom]")) { e.preventDefault(); t.click(); }
+  });
   document.addEventListener("click", e => {
     const t = (e.target as HTMLElement).closest<HTMLImageElement>("img[data-zoom]");
     if (!t) return;

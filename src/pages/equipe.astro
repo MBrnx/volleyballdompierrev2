@@ -3,6 +3,7 @@ import { u, abs } from "../lib/url";
 import Layout from "../layouts/Layout.astro";
 import { SENIORS, JEUNES, BUREAU } from "../data/teams";
 import { existsSync } from "node:fs";
+import { mobile } from "../lib/img";
 const photoSeniors = existsSync("public/images/histoire/seniors-masculins.webp");
 ---
 <Layout title="Équipes & Bureau" description="Les équipes jeunes et seniors du club de volley de Dompierre-sur-Helpe et les membres du bureau.">
@@ -30,7 +31,10 @@ const photoSeniors = existsSync("public/images/histoire/seniors-masculins.webp")
         {SENIORS.map(t => (
           <a href={u(`/equipes/${t.slug}.html`)} class="group overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-xl">
             <div class="aspect-[4/3] overflow-hidden">
-              <img src={u(`/images/${t.img}`)} alt={`Photo de l'équipe ${t.title}`} loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+              <picture class="contents">
+                {mobile(t.img) && <source media="(max-width: 640px)" srcset={mobile(t.img)} />}
+                <img src={u(`/images/${t.img}`)} alt={`Photo de l'équipe ${t.title}`} loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+              </picture>
             </div>
             <div class="p-5">
               <span class="rounded-full bg-club-light px-3 py-1 text-xs font-semibold text-club">{t.tag}</span>

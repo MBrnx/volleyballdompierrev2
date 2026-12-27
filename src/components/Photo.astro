@@ -1,0 +1,12 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { u } from "../lib/url";
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/photos/*.{webp,jpg,jpeg,png}", { eager: true });
+const { name, alt, sizes, zoom = false, ...rest } = Astro.props;
+const img = files[`../assets/photos/${name}`]?.default;
+---
+{img
+  ? <Image src={img} alt={alt} sizes={sizes} widths={[...new Set([320, 640, 960, img.width])].filter(w => w <= img.width)}
+      data-zoom={zoom ? true : undefined} data-full={zoom ? img.src : undefined} {...rest} />
+  : <img src={u(`/images/${name}`)} alt={alt} loading="lazy" data-zoom={zoom ? true : undefined} {...rest} />}

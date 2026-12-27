@@ -3,6 +3,8 @@ import { u } from "../lib/url";
 import Layout from "../layouts/Layout.astro";
 import { getSheet, getResults, parseDate, outcome, isTournoi, cleanScore, heure, slugMatch } from "../lib/sheets";
 import { nom } from "../data/noms";
+import { ADHESION } from "../data/adhesion";
+import { mobile } from "../lib/img";
 
 const today = new Date(); today.setHours(0, 0, 0, 0);
 const mins = (h?: string) => { const t = /(\d{1,2})\s*[h:]\s*(\d{2})?/i.exec(h || ""); return t ? +t[1] * 60 + +(t[2] || 0) : 0; };
@@ -12,15 +14,7 @@ const upcoming = (await getSheet("matchs_avenir"))
   .filter(r => r.equipe && r.adversaire && r.d && +r.d >= +today) // le jour même est inclus
   .sort((a, b) => at(a) - at(b)); // par date puis par heure
 
-// Affiche : premier match pas encore commencé, sinon le premier du jour
-const une: any = upcoming.find(r => at(r) > Date.now()) ?? upcoming[0];
 const nbJour = upcoming.filter(r => +r.d! === +upcoming[0].d!).length;
-const suite = upcoming.slice(0, Math.max(4, nbJour)).filter(r => r !== une);
-const jours = suite.reduce((g: any[], r: any) => {
-  const l = g[g.length - 1];
-  l && +l.d === +r.d ? l.matchs.push(r) : g.push({ d: r.d, matchs: [r] });
-  return g;
-}, []);
 
 const matchs = upcoming.slice(0, Math.max(3, nbJour));
 const prochain = matchs.findIndex(r => at(r) > Date.now()); // le compte à rebours vise le premier match pas encore commencé
@@ -39,14 +33,16 @@ const derniers = (await getResults()).map(r => ({ ...r, d: parseDate(r.date) }))
 const years = new Date().getFullYear() - 1966;
 const stats = [["100+", "adhérents"], ["6", "équipes seniors"], [String(years), "années d'existence"]];
 const photos = [["hommes_seniorA.webp", "Senior A"], ["femmes_senior.webp", "Senior Féminines A"], ["cadets.webp", "Cadets-Juniors"], ["minimes.webp", "Minimes Garçons"]];
-const adhesion = "https://foyer-rural-laique-volley-dompierre.assoconnect.com/collect/description/";
 const h2 = "text-4xl font-black leading-none";
 const link = "text-sm font-semibold text-club hover:underline";
 const entete = "mb-6 flex flex-wrap items-end justify-between gap-2";
 ---
 <Layout raw title="FRL - Volley Ball Dompierre sur Helpe – Club officiel">
   <section class="relative isolate flex min-h-[92svh] items-center justify-center overflow-hidden text-white">
-    <img src={u("/images/salle_volley.webp")} alt="" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover grayscale" />
+    <picture class="contents">
+      {mobile("salle_volley.webp") && <source media="(max-width: 640px)" srcset={mobile("salle_volley.webp")} />}
+      <img src={u("/images/salle_volley.webp")} alt="" fetchpriority="high" class="absolute inset-0 -z-20 h-full w-full object-cover grayscale" />
+    </picture>
     <div class="absolute inset-0 -z-10 bg-gradient-to-b from-club-dark/85 via-club-dark/60 to-slate-50 dark:from-black/90 dark:via-black/75"></div>
 
     <div class="mx-auto max-w-4xl px-4 py-24 text-center">
@@ -54,8 +50,8 @@ const entete = "mb-6 flex flex-wrap items-end justify-between gap-2";
       <p class="mx-auto mt-5 max-w-xl text-lg [text-shadow:0_1px_6px_rgb(0_0_0/0.7)]">Venez partager la passion du volley à Dompierre-sur-Helpe, dans une salle accueillante et dynamique.</p>
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <a href={u("/contact.html")} class="bg-gold px-6 py-3 font-bold text-club-dark hover:brightness-110">Nos horaires</a>
-        <a href={adhesion + "730043-p-adhesion-adulte-saison-2026-2027"} target="_blank" rel="noopener" class="bg-club px-6 py-3 font-bold text-white hover:brightness-110">Adhésion adultes</a>
-        <a href={adhesion + "737751-i-adhesion-jeune-saison-2026-2027"} target="_blank" rel="noopener" class="border-2 border-white bg-black/30 px-6 py-3 font-bold hover:bg-white hover:text-club-dark">Adhésion jeunes</a>
+        <a href={ADHESION.adulte.url} target="_blank" rel="noopener" class="bg-club px-6 py-3 font-bold text-white hover:brightness-110">Adhésion adultes</a>
+        <a href={ADHESION.jeune.url} target="_blank" rel="noopener" class="border-2 border-white bg-black/30 px-6 py-3 font-bold hover:bg-white hover:text-club-dark">Adhésion jeunes</a>
       </div>
     </div>
   </section>
@@ -147,7 +143,10 @@ const entete = "mb-6 flex flex-wrap items-end justify-between gap-2";
       <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {photos.map(([src, alt]) => (
           <a href={u("/equipe.html")} class="group block bg-ink text-white">
-            <img src={u(`/images/${src}`)} alt={alt} loading="lazy" class="aspect-[4/3] w-full object-cover" />
+            <picture class="contents">
+              {mobile(src) && <source media="(max-width: 640px)" srcset={mobile(src)} />}
+              <img src={u(`/images/${src}`)} alt={alt} loading="lazy" class="aspect-[4/3] w-full object-cover" />
+            </picture>
             <span class="block border-t-4 border-poster px-4 py-3 text-lg font-extrabold group-hover:bg-club">{alt}</span>
           </a>  
         ))}

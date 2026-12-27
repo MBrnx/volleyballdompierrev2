@@ -66,16 +66,19 @@ export function parseDate(s?: string): Date | null {
   return isNaN(+date) ? null : date;
 }
 
+// « V » ou « D » du point de vue d'une équipe donnée (même règle qu'outcome, forfaits compris)
+export function teamOutcome(r: Row, team: string): "V" | "D" | null {
+  const l = (r.equipe || "").trim(), a = (r.adversaire || "").trim();
+  if (l !== team && a !== team) return null;
+  const o = outcome(r);
+  // derby : outcome() voit le match depuis la première équipe, on inverse pour la seconde
+  if (o && a === team && isClub(l) && isClub(a)) return o === "V" ? "D" : "V";
+  return o;
+}
+
 export function teamStats(results: Row[], team: string) {
-  let wins = 0, losses = 0;
-  for (const r of results) {
-    const l = (r.equipe || "").trim(), a = (r.adversaire || "").trim();
-    if (!r.score || (l !== team && a !== team)) continue;
-    const p = r.score.replace(/[−–—]/g, "-").replace(/[/:]/g, "-").replace(/\s+/g, "").split("-").map(Number);
-    if (p.length !== 2 || p.some(isNaN)) continue;
-    const [us, them] = l === team ? p : [p[1], p[0]];
-    if (us > them) wins++; else if (us < them) losses++;
-  }
+  const issues = results.map(r => teamOutcome(r, team));
+  const wins = issues.filter(o => o === "V").length, losses = issues.filter(o => o === "D").length;
   const played = wins + losses;
   return { wins, losses, played, rate: played ? Math.round((wins / played) * 100) : 0 };
 }
@@ -118,10 +121,10 @@ export function outcome(r: Row): "V" | "D" | null {
 
 // 5 derniers matchs d'une équipe (du plus ancien au plus récent)
 export function teamForm(results: Row[], team: string, n = 5) {
-  return results.map(r => ({ r, d: parseDate(r.date), p: scoreOf(r) }))
-    .filter(x => x.d && x.p && [x.r.equipe, x.r.adversaire].some(t => (t || "").trim() === team))
+  return results.map(r => ({ r, d: parseDate(r.date), o: teamOutcome(r, team) }))
+    .filter(x => x.d && x.o)
     .sort((a, b) => +b.d! - +a.d!).slice(0, n).reverse()
-    .map(x => { const left = (x.r.equipe || "").trim() === team; const [us, them] = left ? x.p! : [x.p![1], x.p![0]]; return { win: us > them, label: `${x.r.equipe} ${x.r.score} ${x.r.adversaire}` }; });
+    .map(x => ({ win: x.o === "V", label: `${x.r.equipe} ${x.r.score} ${x.r.adversaire}` }));
 }
 
 export const isTournoi = (r: Row) => /^tournoi/i.test((r.adversaire || "").trim()) || /^tournoi/i.test((r.equipe || "").trim()) || /^\s*\d+\s*(er|ère|re|ème|eme)\b/i.test(r.score || "");

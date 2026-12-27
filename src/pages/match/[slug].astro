@@ -5,10 +5,13 @@ import { getSheet, getResults, slugMatch, parseDate, cleanScore, isTournoi, type
 import { fmtTime } from "../../lib/affiche";
 import { nom } from "../../data/noms";
 import { LIVE_TEAMS, SENIORS } from "../../data/teams";
+import { ARCHIVES } from "../../data/archives";
 
 export async function getStaticPaths() {
   const matchs = new Map<string, Row>();
-  for (const r of [...(await getSheet("matchs_avenir")), ...(await getResults())]) {
+  // les saisons archivées gardent les liens déjà partagés ; la saison en cours est prioritaire
+  const anciens = (await Promise.all(ARCHIVES.map(a => getResults(a.sheetId)))).flat();
+  for (const r of [...anciens, ...(await getSheet("matchs_avenir")), ...(await getResults())]) {
     if (!r.equipe || !r.adversaire) continue;
     const slug = slugMatch(r);
     matchs.set(slug, { ...matchs.get(slug), ...r });
@@ -28,9 +31,9 @@ const jour = d ? d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric"
 const titre = `${m.equipe} – ${nom(m.adversaire)}`;
 const infos = [jour, fmtTime(m.heure), m.lieu].filter(Boolean).join(" · ");
 const data = {
-  photo, domicile, jour, equipe: m.equipe, adversaire: nom(m.adversaire), lieu: m.lieu || "",
+  photo, domicile: m.lieu ? domicile : null, jour, equipe: m.equipe, adversaire: nom(m.adversaire), lieu: m.lieu || "",
   heure: fmtTime(m.heure), score: m.score ? cleanScore(m.score) : "",
-  liaison: isTournoi(m) ? "" : domicile ? "contre" : "à", live: lienLive,
+  liaison: isTournoi(m) || !m.lieu ? "" : domicile ? "contre" : "à", live: lienLive,
 };
 ---
 <Layout title={titre} description={infos} image={`/images/${senior?.img ?? "salle_volley.webp"}`}>
@@ -76,8 +79,10 @@ const data = {
     c.fillStyle = "#22a04e"; c.fillRect(0, 392, 1080, 8); c.fillRect(0, 1130, 1080, 8);
 
     texte(m.score ? "RÉSULTAT" : "JOUR DE MATCH", 240, 140);
-    c.fillStyle = m.domicile ? "#22a04e" : "#fff"; c.fillRect(380, 285, 320, 70);
-    texte(m.domicile ? "DOMICILE" : "EXTÉRIEUR", 335, 44, "#101010");
+    if (m.domicile !== null) { // lieu inconnu (résultat seul) : pas de pastille
+      c.fillStyle = m.domicile ? "#22a04e" : "#fff"; c.fillRect(380, 285, 320, 70);
+      texte(m.domicile ? "DOMICILE" : "EXTÉRIEUR", 335, 44, "#101010");
+    }
 
     texte(m.equipe.toUpperCase(), 1255, 96);
     if (m.score) texte(m.score, 1395, 130, "#fbbf24");
@@ -86,7 +91,7 @@ const data = {
 
     texte(m.jour.toUpperCase(), 1575, 52);
     if (!m.score && m.heure) texte(m.heure, 1690, 120, "#fbbf24");
-    texte(m.lieu, 1750, 40, "#c4cbc6");
+    texte(m.lieu || "", 1750, 40, "#c4cbc6");
     texte("FRL - VOLLEY BALL DOMPIERRE SUR HELPE", 1840, 34, "#22a04e");
   }
 

@@ -66,7 +66,7 @@ export function caption(list: M[], live: Live[]): string {
   const teams = new Set(list.map(m => m.equipe.toLowerCase())).size;
   const when = days.length === 1 ? `Ce ${dayName(toDate(days[0]))}` : "Ce week-end";
   const h = list.some(isHome), a = list.some(m => !isHome(m));
-  let out = `🟢⚫${when}, ${teams} de nos équipes sont sur le terrain${h && a ? " — domicile et extérieur" : h ? " — à domicile" : " — à l'extérieur"}.\n`;
+  let out = `🟢⚫ ${when}, ${teams} de nos équipes sont sur le terrain${h && a ? " — domicile et extérieur" : h ? " — à domicile" : " — à l'extérieur"}.\n`;
   if (days.length > 1) {
     for (const iso of days) {
       const l = list.filter(m => m.iso === iso);
@@ -76,7 +76,7 @@ export function caption(list: M[], live: Live[]): string {
     }
   }
   const links = live.filter(l => l.actif && list.some(m => m.equipe.toLowerCase() === l.team.toLowerCase()));
-  if (links.length) out += `\n🖥️Suivez les matchs via les liens suivants :\n` + links.map(l => `📲 ${l.label} : ${l.url}`).join("\n") + "\n";
+  if (links.length) out += `\n🖥️ Suivez les matchs via les liens suivants :\n` + links.map(l => `📲 ${l.label} : ${l.url}`).join("\n") + "\n";
   return out + `\n💪 Bons matchs à nos équipes !`;
 }
 

@@ -31,8 +31,8 @@
   <h1>Marqueur Live Score – VBD</h1>
 
   <div class="control-card">
-    <label for="admin-pin">Code PIN d'accès</label>
-    <input type="password" id="admin-pin" placeholder="Code PIN" autocomplete="off">
+    <label for="admin-pin">Code personnel</label>
+    <input type="password" id="admin-pin" placeholder="Code personnel" autocomplete="off">
 
     <label for="match-select">Équipe concernée</label>
     <select id="match-select">
@@ -81,6 +81,7 @@
 <script>
   const WORKER_URL = "https://ytb-vbd.wild-rice-d0a1.workers.dev";
   const DEFAULT_AWAY = "ADVERSAIRE";
+  const TOKEN_KEY = "vbd-admin-token"; // même session que le reste de l'espace admin (12 h)
 
   let state = { homeScore: 0, awayScore: 0 };
   let sendTimer = null;
@@ -123,6 +124,32 @@
     $("disp-away-title").textContent = DEFAULT_AWAY;
     $("sets-summary-input").value = "0 - 0";
         $("current-set-input").value = "1";
+  }
+
+  function refreshAuth() {
+    const connected = !!sessionStorage.getItem(TOKEN_KEY);
+    $("admin-pin").hidden = connected;
+    document.querySelector('label[for="admin-pin"]').textContent = connected ? "✅ Connecté" : "Code personnel";
+  }
+
+  // POST authentifié : le code n'est envoyé qu'une fois, pour obtenir un jeton de session
+  async function adminPost(path, payload) {
+    const post = (url, body, headers = {}) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) });
+    let token = sessionStorage.getItem(TOKEN_KEY);
+    if (!token) {
+      const pin = $("admin-pin").value.trim();
+      if (!pin) throw new Error("Saisissez votre code personnel");
+      const r = await post(`${WORKER_URL}/admin/login`, { pin });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "Erreur de connexion");
+      token = d.token;
+      sessionStorage.setItem(TOKEN_KEY, token);
+      $("admin-pin").value = "";
+      refreshAuth();
+    }
+    const res = await post(`${WORKER_URL}${path}`, payload, { Authorization: "Bearer " + token });
+    if (res.status === 401) { sessionStorage.removeItem(TOKEN_KEY); refreshAuth(); }
+    return res;
   }
 
   async function loadTeamData() {
@@ -174,20 +201,14 @@
     clearTimeout(sendTimer);
 
     const matchKey = $("match-select").value;
-    const pin = $("admin-pin").value.trim();
 
     if (!matchKey) {
       showStatus("⚠️ Choisissez d'abord une équipe dans la liste.", "warning");
       return;
     }
-    if (!pin) {
-      showStatus("Saisissez le code PIN d'accès", "error");
-      return;
-    }
 
     const setsSummary = $("sets-summary-input").value.trim() || "0 - 0";
     const payload = {
-      pin: pin,
       matchKey: matchKey,
       homeScore: state.homeScore,
       awayScore: state.awayScore,
@@ -197,11 +218,7 @@
     };
 
     try {
-      const res = await fetch(`${WORKER_URL}/score`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+      const res = await adminPost("/score", payload);
 
       let data = {};
       try { data = await res.json(); } catch (_) {}
@@ -212,23 +229,21 @@
         showStatus("Score enregistré avec succès !", "success");
       }
     } catch (e) {
-      showStatus("Erreur réseau vers le serveur Worker", "error");
+      showStatus(e.message || "Erreur réseau vers le serveur Worker", "error");
     }
   }
 
   async function testNotify() {
-    const key = $("match-select").value, pin = $("admin-pin").value.trim();
+    const key = $("match-select").value;
     if (!key) return showStatus("⚠️ Choisissez d'abord une équipe.", "warning");
-    if (!pin) return showStatus("Saisissez le code PIN d'accès", "error");
     showStatus("Envoi du test…", "warning", 60000);
     try {
-      const res = await fetch(`${WORKER_URL}/notify-test`, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin, tag: "t_" + key.replace("-", "_") }) });
+      const res = await adminPost("/notify-test", { tag: "t_" + key.replace("-", "_") });
       const d = await res.json();
       if (!res.ok) return showStatus(d.error || "Erreur", "error");
       const lines = (d.results || []).map(r => `Application ${r.app}… : HTTP ${r.status} — ${r.response}`).join("\n");
       showStatus(d.applications ? lines : "Aucune application OneSignal configurée dans le Worker", d.applications ? "success" : "error", 20000);
-    } catch (e) { showStatus("Erreur réseau vers le Worker", "error"); }
+    } catch (e) { showStatus(e.message || "Erreur réseau vers le Worker", "error"); }
   }
 
   async function resetMatchData() {
@@ -249,6 +264,7 @@
       $("disp-away-title").textContent = e.target.value.trim().toUpperCase() || DEFAULT_AWAY;
     });
     resetToEmptyState();
+    refreshAuth();
   });
 </script>
 </body>

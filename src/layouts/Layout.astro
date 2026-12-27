@@ -29,7 +29,7 @@ const ld = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.onesignal.com https://api.onesignal.com https://cloud.umami.is https://www.googletagmanager.com; connect-src 'self' https://ytb-vbd.wild-rice-d0a1.workers.dev https://onesignal.com https://*.onesignal.com https://cloud.umami.is https://gateway.umami.is https://api-gateway.umami.dev https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://*.onesignal.com; font-src 'self' data:; frame-src https://www.youtube-nocookie.com https://www.google.com https://*.onesignal.com; worker-src 'self'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.onesignal.com https://api.onesignal.com https://cloud.umami.is; connect-src 'self' https://ytb-vbd.wild-rice-d0a1.workers.dev https://onesignal.com https://*.onesignal.com https://cloud.umami.is https://gateway.umami.is https://api-gateway.umami.dev; img-src 'self' https: data:; style-src 'self' 'unsafe-inline' https://*.onesignal.com; font-src 'self' data:; frame-src https://www.youtube-nocookie.com https://www.google.com https://*.onesignal.com; worker-src 'self'; base-uri 'self'">
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -71,43 +71,8 @@ const ld = {
     <NotifButton />
     <Lightbox />
 
-    <div id="consent" class="fixed inset-x-0 bottom-0 z-[60] hidden border-t bg-white px-3 py-2 shadow-2xl sm:p-4">
-      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
-        <p class="min-w-0 flex-1 basis-60">🍪 Mesure d'audience : Google Analytics (avec votre accord) et Umami (sans cookie). <a href={u("/mentions-legales.html")} class="text-club underline">En savoir plus</a></p>
-        <div class="flex gap-2">
-          <button onclick="setConsent('accepted')" class="rounded-full bg-club px-4 py-1.5 font-semibold text-white hover:bg-club-dark">Accepter</button>
-          <button onclick="setConsent('refused')" class="rounded-full border px-4 py-1.5 hover:bg-slate-100">Refuser</button>
-        </div>
-      </div>
-    </div>
-
     <script is:inline>
       if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register(document.body.dataset.sw));
-        const GA = "G-7SFZM9TDFM";
-        function loadGA() {
-          if (window.__ga || document.body.dataset.preview === "1") return; window.__ga = true;
-          const s = document.createElement("script"); s.async = true;
-          s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA; document.head.appendChild(s);
-          window.dataLayer = window.dataLayer || [];
-          window.gtag = function () { dataLayer.push(arguments); };
-          gtag("js", new Date()); gtag("config", GA);
-        }
-      const consent = document.cookie.split("; ").find(r => r.startsWith("cookie_consent="))?.split("=")[1];
-      if (consent === "accepted") loadGA();
-      else if (!consent) document.getElementById("consent").classList.remove("hidden");
-      function setConsent(v) {
-        document.cookie = `cookie_consent=${v};max-age=${180 * 86400};path=/;SameSite=Lax;Secure`;
-        document.getElementById("consent").classList.add("hidden");
-        if (v === "accepted") loadGA();
-      }
-      function resetConsent() {
-        document.cookie.split("; ").map(c => c.split("=")[0]).filter(n => n.startsWith("_ga")).forEach(n => {
-          document.cookie = `${n}=;max-age=0;path=/`;
-          document.cookie = `${n}=;max-age=0;path=/;domain=${location.hostname}`;
-          document.cookie = `${n}=;max-age=0;path=/;domain=.${location.hostname.split(".").slice(-2).join(".")}`;
-        });
-        document.cookie = "cookie_consent=;max-age=0;path=/"; location.reload();
-      }
-      </script>
+    </script>
   </body>
 </html>
