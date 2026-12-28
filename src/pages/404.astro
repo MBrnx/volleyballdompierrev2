@@ -1,13 +1,24 @@
 ---
-import { u, abs } from "../lib/url";
+import { u } from "../lib/url";
 import Layout from "../layouts/Layout.astro";
+// Deux versions de la même illustration, aux couleurs exactes du fond de chaque thème
+const fonds = [["404-clair", "dark:hidden"], ["404-sombre", "hidden dark:block"]];
 ---
 <Layout title="Page introuvable" noindex description="La page demandée est introuvable.">
-  <main id="main" class="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center">
-    <p class="text-8xl font-extrabold text-club">404</p>
-    <p class="mt-4 text-xl text-slate-600">Oups… La page que vous cherchez n'existe pas ou a été déplacée.</p>
-    <p id="match-absent" hidden class="mt-4 text-slate-600">Ce match n'est plus au calendrier. <a href={u("/evenements.html#resultats")} class="font-semibold text-club underline">Voir les résultats</a></p>
-    <a href={u("/")} class="mt-8 rounded-full bg-club px-6 py-3 font-semibold text-white hover:bg-club-dark">Retour à l'accueil</a>
+  <!-- -mb-24 : annule la marge du pied de page pour que le trait du ballon le touche -->
+  <main id="main" class="relative -mb-24 flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden lg:justify-center">
+    <div class="relative z-10 mx-auto w-full max-w-6xl px-4 py-12 text-center lg:text-left">
+      <div class="mx-auto max-w-sm lg:mx-0">
+        <p class="text-8xl font-extrabold text-club lg:text-9xl">404</p>
+        <p class="mt-4 text-xl text-slate-600">Oups… La page que vous cherchez n'existe pas ou a été déplacée.</p>
+        <p id="match-absent" hidden class="mt-4 text-slate-600">Ce match n'est plus au calendrier. <a href={u("/evenements.html#resultats")} class="font-semibold text-club underline">Voir les résultats</a></p>
+        <a href={u("/")} class="mt-8 inline-block rounded-full bg-club px-6 py-3 font-semibold text-white hover:bg-club-dark">Retour à l'accueil</a>
+      </div>
+    </div>
+    <!-- Téléphone : sous le texte. Grand écran : ancrée en bas à droite -->
+    <div class="pointer-events-none relative mt-auto aspect-[3/2] w-full [mask-image:linear-gradient(to_bottom,transparent,#000_14%)] lg:absolute lg:bottom-0 lg:right-0 lg:h-[min(100%,66.6vw)] lg:w-auto">
+      {fonds.map(([nom, theme]) => <img src={u(`/images/${nom}.webp`)} alt="" width="1536" height="1024" loading="lazy" class:list={["h-full w-full", theme]} />)}
+    </div>
   </main>
 </Layout>
 <script>

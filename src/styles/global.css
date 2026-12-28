@@ -74,3 +74,21 @@ html.dark body > header, html.dark body > footer { background: #000; }
 #box.is-fs { position: fixed; inset: 0; z-index: 100; width: 100vw; height: 100dvh; border-radius: 0; }
 #box.is-fs, #box:fullscreen, #box:-webkit-full-screen { aspect-ratio: auto !important; border-radius: 0 !important; }
 #box:fullscreen, #box:-webkit-full-screen { width: 100vw; height: 100vh; }
+
+/* Bandeau « en direct » : bord à bord, sans les angles arrondis des boutons */
+#live-banner { border-radius: 0; }
+
+/* Lecteur live : croix discrète en plein écran */
+#fs { transition: opacity .3s; }
+#fs.discret { opacity: 0; }
+
+/* Téléphone (portrait ou paysage) : commandes et score plus petits */
+@media (max-width: 500px), (max-height: 500px) {
+  #fs { padding: .1rem .45rem; font-size: .8rem; }
+  #son { padding: .25rem .5rem; font-size: .75rem; }
+  #fs::after { content: ""; position: absolute; inset: -10px; } /* zone tactile confortable */
+  #box.plein #scoreboard { transform: scale(.65); transform-origin: top left; }
+}
+
+/* Plein écran (PC et téléphone) : score réduit */
+#box.plein #scoreboard { transform: scale(.65); transform-origin: top left; }
