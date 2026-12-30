@@ -92,3 +92,15 @@ html.dark body > header, html.dark body > footer { background: #000; }
 
 /* Plein écran (PC et téléphone) : score réduit */
 #box.plein #scoreboard { transform: scale(.65); transform-origin: top left; }
+
+/* Curseur ballon de volley (souris et pavé tactile uniquement) */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --ballon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='143 168 768 768'%3E%3Ccircle cx='527' cy='552' r='368' fill='white'/%3E%3Cpath d='M209 370C245 450 290 500 353 525C420 558 475 560 525 550C548 490 590 438 637 413C700 372 775 355 843 367M525 550C570 595 593 650 593 720C597 800 570 865 527 915M245 422C295 320 370 225 475 184M353 525C390 425 460 330 560 272C625 237 675 234 723 241M637 413C705 495 757 590 757 685C757 755 740 815 708 868M775 372C835 455 875 560 875 650M163 538C225 640 320 712 440 723C500 730 545 718 592 713M236 778C300 830 380 860 460 862C505 863 535 860 562 852' fill='none' stroke='%230b3d2a' stroke-width='28' stroke-linecap='round'/%3E%3Ccircle cx='527' cy='552' r='368' fill='none' stroke='%230b3d2a' stroke-width='40'/%3E%3C/svg%3E");
+    --ballon-clic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='143 168 768 768'%3E%3Ccircle cx='527' cy='552' r='368' fill='%2322a04e'/%3E%3Cpath d='M209 370C245 450 290 500 353 525C420 558 475 560 525 550C548 490 590 438 637 413C700 372 775 355 843 367M525 550C570 595 593 650 593 720C597 800 570 865 527 915M245 422C295 320 370 225 475 184M353 525C390 425 460 330 560 272C625 237 675 234 723 241M637 413C705 495 757 590 757 685C757 755 740 815 708 868M775 372C835 455 875 560 875 650M163 538C225 640 320 712 440 723C500 730 545 718 592 713M236 778C300 830 380 860 460 862C505 863 535 860 562 852' fill='none' stroke='white' stroke-width='28' stroke-linecap='round'/%3E%3Ccircle cx='527' cy='552' r='368' fill='none' stroke='%230b3d2a' stroke-width='40'/%3E%3C/svg%3E");
+    }
+  body { cursor: var(--ballon) 12 12, auto; }
+  a[href], button:not(:disabled), summary, select, label, [role="tab"] {
+    cursor: var(--ballon-clic) 12 12, pointer;
+  }
+}
